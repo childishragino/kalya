@@ -1,0 +1,1686 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kalya</title>
+<style>
+/* ---------------------------------------------------------------------------
+   Tokens
+--------------------------------------------------------------------------- */
+:root{
+  --paper:#F1F2EE; --surface:#FFFFFF; --surface-2:#F7F7F4; --sunk:#EAEBE6;
+  --ink:#241C22; --ink-2:#4C424A; --muted:#6E626B; --faint:#948A91;
+  --line:#E982B1; --line:#E2DEE0; --line-2:#D5D0D3;
+  --accent:#B01B6E; --accent-ink:#8E1258; --accent-wash:#FBEBF3;
+  --gold:#B8760F; --gold-wash:#FBF1E0;
+  --ok:#1C7A69; --ok-wash:#E4F2EF;
+  --bad:#BF3A2C; --bad-wash:#FBEAE7;
+  --shadow:0 1px 2px rgba(36,28,34,.05), 0 8px 24px -12px rgba(36,28,34,.18);
+  --shadow-lg:0 24px 60px -24px rgba(36,28,34,.35);
+  --r:10px; --r-lg:16px;
+  --serif:"Iowan Old Style","Hoefler Text","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI Variable Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --sb:266px;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --paper:#141017; --surface:#1E1822; --surface-2:#251E2A; --sunk:#191320;
+    --ink:#F0EAEF; --ink-2:#CFC4CC; --muted:#9C8E99; --faint:#7A6E77;
+    --line:#332B38; --line-2:#413848;
+    --accent:#F0589C; --accent-ink:#FF7DB4; --accent-wash:#361A2A;
+    --gold:#E0A248; --gold-wash:#33260F;
+    --ok:#54C3AB; --ok-wash:#12302B;
+    --bad:#F0705F; --bad-wash:#37191A;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.6);
+    --shadow-lg:0 24px 60px -24px rgba(0,0,0,.8);
+  }
+}
+:root[data-theme="light"]{
+  --paper:#F1F2EE; --surface:#FFFFFF; --surface-2:#F7F7F4; --sunk:#EAEBE6;
+  --ink:#241C22; --ink-2:#4C424A; --muted:#6E626B; --faint:#948A91;
+  --line:#E2DEE0; --line-2:#D5D0D3;
+  --accent:#B01B6E; --accent-ink:#8E1258; --accent-wash:#FBEBF3;
+  --gold:#B8760F; --gold-wash:#FBF1E0;
+  --ok:#1C7A69; --ok-wash:#E4F2EF;
+  --bad:#BF3A2C; --bad-wash:#FBEAE7;
+  --shadow:0 1px 2px rgba(36,28,34,.05), 0 8px 24px -12px rgba(36,28,34,.18);
+  --shadow-lg:0 24px 60px -24px rgba(36,28,34,.35);
+}
+:root[data-theme="dark"]{
+  --paper:#141017; --surface:#1E1822; --surface-2:#251E2A; --sunk:#191320;
+  --ink:#F0EAEF; --ink-2:#CFC4CC; --muted:#9C8E99; --faint:#7A6E77;
+  --line:#332B38; --line-2:#413848;
+  --accent:#F0589C; --accent-ink:#FF7DB4; --accent-wash:#361A2A;
+  --gold:#E0A248; --gold-wash:#33260F;
+  --ok:#54C3AB; --ok-wash:#12302B;
+  --bad:#F0705F; --bad-wash:#37191A;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.6);
+  --shadow-lg:0 24px 60px -24px rgba(0,0,0,.8);
+}
+
+/* ---------------------------------------------------------------------------
+   Base
+--------------------------------------------------------------------------- */
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:var(--sans); font-size:15px; line-height:1.5;
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+}
+h1,h2,h3,h4{margin:0; font-weight:600; text-wrap:balance}
+button,input,select,textarea{font:inherit; color:inherit}
+button{cursor:pointer; background:none; border:0; padding:0}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent); outline-offset:2px; border-radius:4px}
+.num{font-variant-numeric:tabular-nums}
+.eyebrow{
+  font-size:10.5px; font-weight:700; letter-spacing:.13em; text-transform:uppercase;
+  color:var(--faint);
+}
+.ic{width:1.05em; height:1.05em; flex:none; stroke:currentColor; fill:none;
+    stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------------------------------------------------------------------------
+   Shell
+--------------------------------------------------------------------------- */
+#app{display:flex; min-height:100dvh}
+
+#sidebar{
+  width:var(--sb); flex:none; background:var(--surface);
+  border-right:1px solid var(--line);
+  display:flex; flex-direction:column; gap:4px;
+  position:sticky; top:0; height:100dvh; overflow-y:auto; overscroll-behavior:contain;
+  padding:20px 14px 24px;
+}
+.brand{padding:0 8px 4px; display:flex; align-items:flex-start; gap:10px}
+.brand-mark{
+  width:30px;height:30px;border-radius:50%;flex:none;margin-top:2px;
+  background:radial-gradient(circle at 32% 30%, var(--gold), var(--accent) 72%);
+}
+.brand-title{font-family:var(--serif); font-size:19px; line-height:1.15; letter-spacing:-.01em}
+.brand-sub{font-size:11.5px; color:var(--muted); margin-top:2px}
+
+.count{
+  margin:14px 0 6px; padding:16px 14px 14px; border-radius:var(--r-lg);
+  background:linear-gradient(158deg,var(--accent-wash),var(--surface-2));
+  border:1px solid var(--line); text-align:center;
+}
+.count-n{
+  font-family:var(--serif); font-size:52px; line-height:.92; letter-spacing:-.03em;
+  color:var(--accent-ink); font-variant-numeric:tabular-nums;
+}
+.count-l{font-size:12px; color:var(--muted); margin-top:6px}
+.count-d{font-size:12px; color:var(--ink-2); margin-top:8px; padding-top:8px; border-top:1px solid var(--line)}
+
+.navgroup{margin-top:18px}
+.navhead{display:flex; align-items:center; justify-content:space-between; gap:8px; padding:0 8px 6px}
+.navbtn{
+  font-size:11px; font-weight:600; color:var(--muted); padding:3px 7px; border-radius:6px;
+  border:1px solid var(--line-2); background:var(--surface-2); white-space:nowrap;
+}
+.navbtn:hover{color:var(--accent); border-color:var(--accent)}
+
+.nav{display:flex; flex-direction:column; gap:1px; list-style:none; margin:0; padding:0}
+.navitem{
+  width:100%; display:flex; align-items:center; gap:10px; text-align:left;
+  padding:7px 9px; border-radius:8px; color:var(--ink-2); font-size:14px;
+}
+.navitem .ic{color:var(--faint)}
+.navitem:hover{background:var(--surface-2); color:var(--ink)}
+.navitem[aria-current="true"]{background:var(--accent-wash); color:var(--accent-ink); font-weight:600}
+.navitem[aria-current="true"] .ic{color:var(--accent)}
+.navitem-name{flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.navpct{font-size:11px; color:var(--faint); font-variant-numeric:tabular-nums; flex:none}
+.navitem[aria-current="true"] .navpct{color:var(--accent)}
+
+.sidefoot{margin-top:auto; padding:14px 8px 0; display:flex; gap:8px; align-items:center; flex-wrap:wrap}
+.linkish{font-size:12px; color:var(--muted); display:inline-flex; align-items:center; gap:5px}
+.linkish:hover{color:var(--accent)}
+
+/* ---------------------------------------------------------------------------
+   Main
+--------------------------------------------------------------------------- */
+#main{flex:1; min-width:0; display:flex; flex-direction:column}
+#topbar{
+  position:sticky; top:0; z-index:20; display:flex; align-items:center; gap:12px;
+  padding:12px 24px; background:color-mix(in srgb, var(--paper) 88%, transparent);
+  backdrop-filter:blur(10px); border-bottom:1px solid var(--line);
+}
+.burger{display:none; padding:6px; border-radius:8px; border:1px solid var(--line-2)}
+.crumb{font-family:var(--serif); font-size:20px; letter-spacing:-.01em; display:flex; align-items:center; gap:9px}
+.crumb .ic{width:18px;height:18px;color:var(--accent)}
+.topspace{flex:1}
+.search{
+  display:flex; align-items:center; gap:7px; padding:5px 10px; border-radius:999px;
+  border:1px solid var(--line-2); background:var(--surface); min-width:0;
+}
+.search .ic{color:var(--faint); width:15px; height:15px}
+.search input{border:0; background:none; outline:none; width:150px; font-size:13.5px}
+.viewtabs{display:flex; gap:2px; padding:3px; background:var(--sunk); border-radius:9px}
+.viewtab{
+  display:flex; align-items:center; gap:6px; padding:5px 11px; border-radius:7px;
+  font-size:13px; color:var(--muted);
+}
+.viewtab[aria-selected="true"]{background:var(--surface); color:var(--ink); box-shadow:var(--shadow); font-weight:600}
+#view{padding:24px; max-width:1500px; width:100%}
+
+/* ---------------------------------------------------------------------------
+   Cards / primitives
+--------------------------------------------------------------------------- */
+.card{background:var(--surface); border:1px solid var(--line); border-radius:var(--r-lg); box-shadow:var(--shadow)}
+.card-h{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 18px; border-bottom:1px solid var(--line)}
+.card-h h3{font-size:14px}
+.card-b{padding:18px}
+.stack{display:flex; flex-direction:column; gap:18px}
+
+.btn{
+  display:inline-flex; align-items:center; gap:7px; padding:8px 14px; border-radius:9px;
+  font-size:13.5px; font-weight:600; border:1px solid var(--line-2); background:var(--surface);
+  color:var(--ink); white-space:nowrap;
+}
+.btn:hover{border-color:var(--ink-2)}
+.btn-primary{background:var(--accent); border-color:var(--accent); color:#fff}
+.btn-primary:hover{background:var(--accent-ink); border-color:var(--accent-ink)}
+.btn-ghost{border-color:transparent; background:none; color:var(--muted); font-weight:500}
+.btn-ghost:hover{background:var(--surface-2); color:var(--ink)}
+.btn-danger{color:var(--bad); border-color:var(--line-2)}
+.btn-danger:hover{background:var(--bad-wash); border-color:var(--bad)}
+.btn-sm{padding:5px 10px; font-size:12.5px}
+
+.field{display:flex; flex-direction:column; gap:5px}
+.field > span{font-size:11.5px; font-weight:600; color:var(--muted)}
+.input, select.input, textarea.input{
+  width:100%; padding:8px 10px; border-radius:9px; border:1px solid var(--line-2);
+  background:var(--surface); font-size:14px; outline:none;
+}
+.input:focus{border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-wash)}
+textarea.input{resize:vertical; min-height:76px; line-height:1.5}
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+
+.pill{
+  display:inline-flex; align-items:center; gap:5px; padding:2px 8px; border-radius:999px;
+  font-size:11.5px; font-weight:600; border:1px solid transparent; white-space:nowrap;
+}
+.pill-ok{background:var(--ok-wash); color:var(--ok)}
+.pill-warn{background:var(--gold-wash); color:var(--gold)}
+.pill-bad{background:var(--bad-wash); color:var(--bad)}
+.pill-mute{background:var(--surface-2); color:var(--muted); border-color:var(--line)}
+.dot{width:7px;height:7px;border-radius:50%;flex:none;background:currentColor}
+
+.bar{height:6px; border-radius:999px; background:var(--sunk); overflow:hidden}
+.bar > i{display:block; height:100%; border-radius:999px; background:var(--accent); transition:width .35s ease}
+.bar.gold > i{background:var(--gold)}
+.bar.ok > i{background:var(--ok)}
+
+.empty{padding:44px 20px; text-align:center; color:var(--muted); font-size:13.5px}
+.empty h4{font-family:var(--serif); font-size:17px; color:var(--ink); margin-bottom:6px}
+
+/* ---------------------------------------------------------------------------
+   Dashboard
+--------------------------------------------------------------------------- */
+.hero{
+  display:grid; grid-template-columns:1.25fr 1fr; gap:0; overflow:hidden;
+  border-radius:var(--r-lg); border:1px solid var(--line); background:var(--surface); box-shadow:var(--shadow);
+}
+.hero-l{padding:26px 28px; display:flex; flex-direction:column; gap:6px; justify-content:center}
+.hero-date{font-size:12.5px; color:var(--muted)}
+.hero-n{
+  font-family:var(--serif); font-size:clamp(48px,7vw,76px); line-height:.9;
+  letter-spacing:-.035em; font-variant-numeric:tabular-nums;
+}
+.hero-sub{font-size:15px; color:var(--ink-2)}
+.hero-meta{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px}
+.hero-r{
+  padding:26px 28px; display:flex; align-items:center; justify-content:center; gap:22px;
+  background:linear-gradient(150deg,var(--accent-wash),var(--surface-2)); border-left:1px solid var(--line);
+}
+.ring{position:relative; width:132px; height:132px; flex:none}
+.ring svg{transform:rotate(-90deg); width:100%; height:100%}
+.ring-t{
+  position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+}
+.ring-n{font-family:var(--serif); font-size:31px; line-height:1; font-variant-numeric:tabular-nums}
+.ring-l{font-size:10.5px; color:var(--muted); margin-top:3px}
+
+.boxes{display:grid; grid-template-columns:repeat(4,1fr); gap:14px}
+.box{
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--r-lg);
+  padding:16px 16px 14px; box-shadow:var(--shadow); display:flex; flex-direction:column; gap:9px;
+  aspect-ratio:1/.78; justify-content:space-between; min-height:132px;
+}
+.box-h{display:flex; align-items:center; gap:7px; color:var(--muted)}
+.box-h .ic{width:15px;height:15px}
+.box-h span{font-size:11.5px; font-weight:600; letter-spacing:.02em}
+.box-n{font-family:var(--serif); font-size:34px; line-height:1; letter-spacing:-.02em; font-variant-numeric:tabular-nums}
+.box-n small{font-size:16px; color:var(--faint); font-family:var(--sans); letter-spacing:0; margin-left:2px}
+.box-f{font-size:11.5px; color:var(--muted)}
+
+.evgrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(216px,1fr)); gap:12px}
+.evbtn{
+  display:flex; align-items:center; gap:12px; padding:13px 14px; text-align:left;
+  border:1px solid var(--line); border-radius:var(--r); background:var(--surface); box-shadow:var(--shadow);
+  transition:border-color .15s, transform .15s;
+}
+.evbtn:hover{border-color:var(--accent); transform:translateY(-1px)}
+.evicon{
+  width:38px; height:38px; flex:none; border-radius:50%; display:grid; place-items:center;
+  background:var(--accent-wash); color:var(--accent-ink);
+}
+.evicon .ic{width:19px;height:19px}
+.evbody{flex:1; min-width:0}
+.evname{font-size:14px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.evmeta{font-size:11.5px; color:var(--muted); margin:2px 0 7px; font-variant-numeric:tabular-nums}
+.evpct{font-family:var(--serif); font-size:20px; font-variant-numeric:tabular-nums; flex:none; color:var(--accent-ink)}
+
+.upnext{list-style:none; margin:0; padding:0}
+.upnext li{display:flex; align-items:center; gap:12px; padding:11px 18px; border-bottom:1px solid var(--line)}
+.upnext li:last-child{border-bottom:0}
+.upnext .u-t{flex:1; min-width:0; font-size:14px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.upnext .u-s{font-size:11.5px; color:var(--muted)}
+
+/* ---------------------------------------------------------------------------
+   Toolbar + chips
+--------------------------------------------------------------------------- */
+.toolbar{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:16px}
+.chips{display:flex; gap:6px; flex-wrap:wrap}
+.chip{
+  display:inline-flex; align-items:center; gap:6px; padding:5px 11px; border-radius:999px;
+  font-size:12.5px; border:1px solid var(--line-2); background:var(--surface); color:var(--ink-2);
+}
+.chip .ic{width:14px;height:14px;color:var(--faint)}
+.chip:hover{border-color:var(--ink-2)}
+.chip[aria-pressed="true"]{background:var(--accent); border-color:var(--accent); color:#fff}
+.chip[aria-pressed="true"] .ic{color:#fff}
+
+.quickadd{display:flex; gap:8px; margin-bottom:16px}
+.quickadd .input{flex:1}
+
+/* ---------------------------------------------------------------------------
+   Board
+--------------------------------------------------------------------------- */
+.board{display:flex; gap:14px; align-items:flex-start; overflow-x:auto; padding-bottom:10px}
+.col{
+  flex:1 0 268px; max-width:340px; background:var(--sunk); border-radius:var(--r-lg);
+  padding:11px; display:flex; flex-direction:column; gap:9px; border:1px solid transparent;
+}
+.col.over{border-color:var(--accent); background:var(--accent-wash)}
+.col-h{display:flex; align-items:center; gap:8px; padding:2px 4px}
+.col-h h4{font-size:12.5px; letter-spacing:.02em; flex:1}
+.col-n{font-size:11.5px; color:var(--muted); font-variant-numeric:tabular-nums}
+
+.mcard{
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--r);
+  padding:11px 12px; display:flex; flex-direction:column; gap:8px; box-shadow:var(--shadow);
+  text-align:left; width:100%; cursor:grab;
+}
+.mcard:hover{border-color:var(--line-2)}
+.mcard.dragging{opacity:.4}
+.mcard-t{font-size:13.5px; line-height:1.35; font-weight:500}
+.mcard-m{display:flex; align-items:center; gap:6px; flex-wrap:wrap}
+.mcard-f{display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:11.5px; color:var(--muted)}
+.prio{display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:600}
+.prio-high{color:var(--bad)} .prio-medium{color:var(--gold)} .prio-low{color:var(--muted)}
+.cost{font-variant-numeric:tabular-nums; font-weight:600; color:var(--ink-2)}
+.evtag{display:inline-flex; align-items:center; gap:5px; font-size:11px; color:var(--muted)}
+.evtag .ic{width:12px;height:12px}
+
+/* ---------------------------------------------------------------------------
+   List
+--------------------------------------------------------------------------- */
+.listwrap{background:var(--surface); border:1px solid var(--line); border-radius:var(--r-lg); overflow:hidden; box-shadow:var(--shadow)}
+.lgroup{padding:9px 18px; background:var(--surface-2); border-bottom:1px solid var(--line); display:flex; gap:8px; align-items:center}
+.lgroup h4{font-size:12px; letter-spacing:.02em}
+.lrow{display:flex; align-items:center; gap:12px; padding:11px 18px; border-bottom:1px solid var(--line); width:100%; text-align:left}
+.lrow:last-child{border-bottom:0}
+.lrow:hover{background:var(--surface-2)}
+.tick{
+  width:19px;height:19px;flex:none;border-radius:6px;border:1.5px solid var(--line-2);
+  display:grid;place-items:center;background:var(--surface);color:transparent;
+}
+.tick:hover{border-color:var(--accent)}
+.tick[data-on="1"]{background:var(--ok); border-color:var(--ok); color:#fff}
+.tick .ic{width:12px;height:12px;stroke-width:2.6}
+.lrow-t{flex:1; min-width:0; font-size:14px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.lrow-t.done{color:var(--faint); text-decoration:line-through}
+.lrow-m{display:flex; align-items:center; gap:10px; flex-none}
+
+/* ---------------------------------------------------------------------------
+   Table
+--------------------------------------------------------------------------- */
+.tablewrap{background:var(--surface); border:1px solid var(--line); border-radius:var(--r-lg); overflow-x:auto; box-shadow:var(--shadow)}
+table{border-collapse:collapse; width:100%; min-width:760px; font-size:13.5px}
+th{
+  text-align:left; font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted);
+  padding:11px 14px; border-bottom:1px solid var(--line); white-space:nowrap; background:var(--surface-2);
+  position:sticky; top:0;
+}
+th button{display:inline-flex; align-items:center; gap:4px; font:inherit; color:inherit; letter-spacing:inherit; text-transform:inherit}
+th button:hover{color:var(--accent)}
+td{padding:10px 14px; border-bottom:1px solid var(--line); vertical-align:middle}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover{background:var(--surface-2)}
+td.right{text-align:right; font-variant-numeric:tabular-nums}
+.t-title{font-weight:500; cursor:pointer}
+.t-title:hover{color:var(--accent)}
+
+/* ---------------------------------------------------------------------------
+   Calendar
+--------------------------------------------------------------------------- */
+.calhead{display:flex; align-items:center; gap:12px; margin-bottom:14px}
+.calhead h3{font-family:var(--serif); font-size:20px; min-width:190px}
+.cal{display:grid; grid-template-columns:repeat(7,1fr); gap:1px; background:var(--line);
+     border:1px solid var(--line); border-radius:var(--r-lg); overflow:hidden}
+.cal-dow{background:var(--surface-2); padding:8px 10px; font-size:11px; letter-spacing:.07em;
+         text-transform:uppercase; color:var(--muted); text-align:center}
+.cal-d{background:var(--surface); min-height:104px; padding:7px 8px; display:flex; flex-direction:column; gap:4px}
+.cal-d.out{background:var(--surface-2); color:var(--faint)}
+.cal-n{font-size:12px; font-variant-numeric:tabular-nums; color:var(--muted)}
+.cal-d.today .cal-n{
+  background:var(--accent); color:#fff; border-radius:999px; width:21px; height:21px;
+  display:grid; place-items:center; font-weight:700;
+}
+.cal-d.wed{background:var(--accent-wash)}
+.cal-e{
+  font-size:11px; padding:2px 6px; border-radius:5px; background:var(--surface-2);
+  border-left:2.5px solid var(--accent); text-align:left; width:100%;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.cal-e:hover{background:var(--accent-wash)}
+.cal-e.done{border-left-color:var(--ok); color:var(--faint)}
+.cal-e.late{border-left-color:var(--bad)}
+.cal-mark{font-size:10.5px; font-weight:700; color:var(--accent-ink); letter-spacing:.04em}
+
+/* ---------------------------------------------------------------------------
+   Drawer + modal
+--------------------------------------------------------------------------- */
+.scrim{position:fixed; inset:0; background:rgba(20,14,20,.42); z-index:40; backdrop-filter:blur(2px)}
+.drawer{
+  position:fixed; top:0; right:0; bottom:0; width:min(430px,100%); z-index:50;
+  background:var(--surface); border-left:1px solid var(--line); box-shadow:var(--shadow-lg);
+  display:flex; flex-direction:column; animation:slide .22s ease;
+}
+@keyframes slide{from{transform:translateX(24px); opacity:.4} to{transform:none; opacity:1}}
+.drawer-h{display:flex; align-items:center; gap:10px; padding:16px 18px; border-bottom:1px solid var(--line)}
+.drawer-h h3{flex:1; font-family:var(--serif); font-size:18px}
+.drawer-b{padding:18px; overflow-y:auto; display:flex; flex-direction:column; gap:14px; flex:1}
+.drawer-f{padding:14px 18px; border-top:1px solid var(--line); display:flex; gap:10px; align-items:center}
+
+.modal{
+  position:fixed; z-index:50; top:50%; left:50%; transform:translate(-50%,-50%);
+  width:min(600px,calc(100% - 32px)); max-height:min(84dvh,780px);
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--r-lg);
+  box-shadow:var(--shadow-lg); display:flex; flex-direction:column; animation:pop .18s ease;
+}
+@keyframes pop{from{transform:translate(-50%,-48%) scale(.98); opacity:0} to{transform:translate(-50%,-50%) scale(1); opacity:1}}
+.modal-h{display:flex; align-items:center; gap:10px; padding:16px 18px; border-bottom:1px solid var(--line)}
+.modal-h h3{flex:1; font-family:var(--serif); font-size:18px}
+.modal-b{padding:18px; overflow-y:auto; display:flex; flex-direction:column; gap:12px}
+.modal-f{padding:14px 18px; border-top:1px solid var(--line); display:flex; gap:10px; justify-content:flex-end}
+
+.mgrow{display:flex; align-items:center; gap:9px; padding:9px; border:1px solid var(--line); border-radius:var(--r); background:var(--surface-2)}
+.mgrow .input{padding:6px 9px}
+.iconpick{
+  width:38px;height:38px;flex:none;border-radius:9px;border:1px solid var(--line-2);
+  display:grid;place-items:center;background:var(--surface);color:var(--accent-ink);
+}
+.iconpick:hover{border-color:var(--accent)}
+.iconpick .ic{width:19px;height:19px}
+.icongrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(46px,1fr)); gap:7px}
+.iconopt{aspect-ratio:1; border-radius:9px; border:1px solid var(--line); display:grid; place-items:center; background:var(--surface-2); color:var(--ink-2)}
+.iconopt:hover{border-color:var(--accent); color:var(--accent)}
+.iconopt[aria-pressed="true"]{background:var(--accent); border-color:var(--accent); color:#fff}
+.iconopt .ic{width:19px;height:19px}
+
+.banner{
+  display:flex; align-items:center; gap:10px; padding:10px 14px; border-radius:var(--r);
+  background:var(--gold-wash); color:var(--gold); font-size:13px; border:1px solid transparent;
+  margin-bottom:18px;
+}
+.banner .ic{flex:none}
+.banner b{color:inherit}
+.toast{
+  position:fixed; left:50%; bottom:24px; transform:translateX(-50%); z-index:60;
+  background:var(--ink); color:var(--paper); padding:9px 16px; border-radius:999px;
+  font-size:13px; box-shadow:var(--shadow-lg); animation:pop .18s ease;
+}
+
+/* ---------------------------------------------------------------------------
+   Responsive
+--------------------------------------------------------------------------- */
+@media (max-width:1080px){
+  .hero{grid-template-columns:1fr}
+  .hero-r{border-left:0; border-top:1px solid var(--line)}
+  .boxes{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:860px){
+  #sidebar{
+    position:fixed; z-index:45; left:0; top:0; transform:translateX(-100%);
+    transition:transform .24s ease; box-shadow:var(--shadow-lg);
+  }
+  body.nav-open #sidebar{transform:none}
+  .burger{display:grid; place-items:center}
+  #view{padding:16px}
+  #topbar{padding:10px 16px; gap:8px}
+  .crumb{font-size:17px}
+  .search input{width:88px}
+  .viewtab span{display:none}
+  .viewtab{padding:6px 9px}
+}
+@media (max-width:560px){
+  .boxes{grid-template-columns:1fr 1fr; gap:10px}
+  .box{padding:13px; min-height:116px}
+  .box-n{font-size:27px}
+  .hero-l,.hero-r{padding:20px}
+  .cal-d{min-height:64px}
+  .cal-e{display:none}
+  .cal-mark{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms !important; transition-duration:.01ms !important}
+}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <aside id="sidebar" aria-label="Plan navigation"></aside>
+  <main id="main">
+    <header id="topbar"></header>
+    <div id="view"></div>
+  </main>
+</div>
+<div id="overlay"></div>
+<div id="toast" hidden></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-plane" viewBox="0 0 24 24"><path d="M10.2 13.8 3 11.4l18-7-7 18-2.4-7.2Z"/><path d="m10.2 13.8 3.6-3.6"/></symbol>
+  <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 17V5.4l11-2v11.2"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="14.6" r="2.5"/></symbol>
+  <symbol id="i-flower" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.4"/><path d="M12 9.6C12 6.5 13 5 12 3c-1 2 0 3.5 0 6.6ZM14.4 12c3.1 0 4.6 1 6.6 0-2-1-3.5 0-6.6 0ZM12 14.4c0 3.1 1 4.6 0 6.6-1-2 0-3.5 0-6.6ZM9.6 12C6.5 12 5 13 3 12c2-1 3.5 0 6.6 0Z"/></symbol>
+  <symbol id="i-rings" viewBox="0 0 24 24"><circle cx="9" cy="14.5" r="5.5"/><circle cx="15.6" cy="10.6" r="5.5"/><path d="m13.4 3.4 2.2 2.4 2.2-2.4"/></symbol>
+  <symbol id="i-glass" viewBox="0 0 24 24"><path d="M6.6 3h10.8l-1.3 7.3a4.5 4.5 0 0 1-8.2 0Z"/><path d="M12 14.6V21M8.6 21h6.8"/></symbol>
+  <symbol id="i-suitcase" viewBox="0 0 24 24"><rect x="2.5" y="7.5" width="19" height="12.5" rx="2.5"/><path d="M8.5 7.5v-2a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v2M9 20V7.5M15 20V7.5"/></symbol>
+  <symbol id="i-gift" viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="11.5" rx="2"/><path d="M2.5 9h19M12 9v11.5"/><path d="M12 9S9.6 3.5 7.2 3.5A2.4 2.4 0 0 0 7.2 9M12 9s2.4-5.5 4.8-5.5A2.4 2.4 0 0 1 16.8 9"/></symbol>
+  <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="m12 2.8 2.1 5.9 5.9 2.1-5.9 2.1L12 18.8l-2.1-5.9L4 10.8l5.9-2.1Z"/><path d="M18.5 16.5 19.4 19l2.5.9-2.5.9-.9 2.5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="m8 12.3 2.7 2.7L16.2 9.5"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle cx="4.6" cy="6.5" r="1.3"/><circle cx="4.6" cy="12" r="1.3"/><circle cx="4.6" cy="17.5" r="1.3"/></symbol>
+  <symbol id="i-cart" viewBox="0 0 24 24"><path d="M2.5 3.5h2.3l2.5 11.2h10.1l2.1-8.2H6"/><circle cx="9" cy="19.5" r="1.6"/><circle cx="17" cy="19.5" r="1.6"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M20 8V6.6a2 2 0 0 0-2-2H5.2A2.2 2.2 0 0 0 3 6.8v10.4a2.2 2.2 0 0 0 2.2 2.2H18a2 2 0 0 0 2-2V16"/><path d="M21 8h-4.6a2 2 0 0 0-2 2v1.8a2 2 0 0 0 2 2H21Z"/></symbol>
+  <symbol id="i-briefcase" viewBox="0 0 24 24"><rect x="2.5" y="7" width="19" height="13" rx="2.5"/><path d="M8.5 7V5.5a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2V7M2.5 12.5h19"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.4"/><path d="M2.8 19.5a6.2 6.2 0 0 1 12.4 0"/><path d="M16.5 5.2a3.4 3.4 0 0 1 0 6.6M17.6 14.2a6.2 6.2 0 0 1 3.6 5.3"/></symbol>
+  <symbol id="i-team" viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="3"/><circle cx="4.8" cy="11" r="2.4"/><circle cx="19.2" cy="11" r="2.4"/><path d="M6.5 20a5.6 5.6 0 0 1 11 0M1.5 17.6a4 4 0 0 1 3.7-3M22.5 17.6a4 4 0 0 0-3.7-3"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 9.6h18M8 3v4M16 3v4"/><circle cx="8.4" cy="14" r="1"/><circle cx="12" cy="14" r="1"/><circle cx="15.6" cy="14" r="1"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M3 8.5h3.3l1.6-2.6h8.2l1.6 2.6H21a1 1 0 0 1 1 1v9a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 2 18.5v-9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13.5" r="3.6"/></symbol>
+  <symbol id="i-cake" viewBox="0 0 24 24"><path d="M3.5 20.5v-6a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2v6Z"/><path d="M2.5 20.5h19M12 12.5V8.6M8 12.5V9.6M16 12.5V9.6"/><circle cx="12" cy="6.6" r="1.2"/></symbol>
+  <symbol id="i-car" viewBox="0 0 24 24"><path d="M3 15.5h18v-3.2l-1.8-.6-2-4.2a2 2 0 0 0-1.8-1.1H8.6a2 2 0 0 0-1.8 1.1l-2 4.2-1.8.6Z"/><path d="M3 15.5v3h3v-3M18 15.5v3h3v-3M4.8 11.7h14.4"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 12v8h13v-8"/><path d="M10 20v-5h4v5"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.4S3.2 15.2 3.2 9.3a4.8 4.8 0 0 1 8.8-2.7 4.8 4.8 0 0 1 8.8 2.7c0 5.9-8.8 11.1-8.8 11.1Z"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3.2 2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.7l6.1-.9Z"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="M9 3.5 3 6v14.5l6-2.5 6 2.5 6-2.5V3.5l-6 2.5Z"/><path d="M9 3.5V18M15 6v14.5"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M6.6 3.5h3l1.5 3.8-2 1.4a11.5 11.5 0 0 0 5.2 5.2l1.4-2 3.8 1.5v3a2 2 0 0 1-2.2 2C10.7 17.9 6.1 13.3 4.6 5.7a2 2 0 0 1 2-2.2Z"/></symbol>
+  <symbol id="i-shirt" viewBox="0 0 24 24"><path d="M8.5 3.5 4 6l1.6 4.2 2-.7V20.5h8.8V9.5l2 .7L20 6l-4.5-2.5a3.6 3.6 0 0 1-7 0Z"/></symbol>
+  <symbol id="i-board" viewBox="0 0 24 24"><rect x="3" y="4" width="5.6" height="16" rx="1.6"/><rect x="10.8" y="4" width="5.6" height="10.6" rx="1.6"/><rect x="18.6" y="4" width="2.4" height="14" rx="1.2"/></symbol>
+  <symbol id="i-table" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M3 9.5h18M3 14.5h18M9.5 9.5v10"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m15.8 15.8 4.4 4.4"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 6.5h16M9.5 6.5v-2h5v2M6.5 6.5 7.5 20h9l1-13.5M10.5 10v6M13.5 10v6"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.6v2.6M12 18.8v2.6M21.4 12h-2.6M5.2 12H2.6M18.6 5.4l-1.8 1.8M7.2 16.8l-1.8 1.8M18.6 18.6l-1.8-1.8M7.2 7.2 5.4 5.4"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="m6 14 6-6 6 6"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 10 6 6 6-6"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13.2 2.5 4.5 13.4h6.1l-.8 8.1 8.7-10.9h-6.1Z"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r="1"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6.8V12l3.4 2"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.2A8.4 8.4 0 0 1 9.8 4 8.6 8.6 0 1 0 20 14.2Z"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3.5v11M7.5 10.5 12 15l4.5-4.5M4 18.5h16"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V3.8M7.5 8.3 12 3.8l4.5 4.5M4 18.5h16"/></symbol>
+</defs></svg>
+
+<script>
+"use strict";
+/* ===========================================================================
+   1. CONFIG — paste your Supabase project details here to go live & shared.
+      Leave blank and the page runs on this browser's local storage instead.
+   =========================================================================== */
+const CONFIG = {
+  SUPABASE_URL:      "",
+  SUPABASE_ANON_KEY: "",
+};
+
+/* ===========================================================================
+   2. Vocabulary
+   =========================================================================== */
+const KINDS = {
+  task:     {label:"Task",    money:true,  statuses:[["todo","To do"],["doing","In progress"],["done","Done"]],                     done:"done"},
+  booking:  {label:"Booking", money:true,  statuses:[["enquiry","Enquiry"],["held","On hold"],["confirmed","Confirmed"]],           done:"confirmed"},
+  shopping: {label:"Purchase",money:true,  statuses:[["tobuy","To buy"],["ordered","Ordered"],["bought","Bought"]],                 done:"bought"},
+  budget:   {label:"Line",    money:true,  statuses:[["estimated","Estimated"],["committed","Committed"],["paid","Paid"]],          done:"paid"},
+  vendor:   {label:"Vendor",  money:true,  statuses:[["shortlist","Shortlist"],["contacted","Contacted"],["booked","Booked"]],      done:"booked"},
+  guest:    {label:"Guest",   money:false, qty:true, statuses:[["toinvite","To invite"],["invited","Invited"],["rsvp","Coming"],["declined","Can't come"]], done:"rsvp"},
+  team:     {label:"Helper",  money:false, statuses:[["asked","Asked"],["confirmed","Confirmed"]],                                  done:"confirmed"},
+  calendar: {label:"Date",    money:false, statuses:[],                                                                             done:null},
+};
+const PRIORITIES = [["high","High"],["medium","Medium"],["low","Low"]];
+const ICON_NAMES = ["sparkle","rings","flower","music","glass","gift","plane","suitcase","car","cake","camera","shirt","home","heart","star","map","phone","check","list","cart","wallet","briefcase","users","team","calendar","bolt","clock"];
+const DOW = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+
+const SEED_EVENTS = [
+  {slug:"journey-there",   name:"Journey There",     icon:"plane",    event_date:"2027-01-29", sort_order:10},
+  {slug:"sangeet-mehendi", name:"Sangeet & Mehendi", icon:"music",    event_date:"2027-01-29", sort_order:20},
+  {slug:"haldi",           name:"Haldi",             icon:"flower",   event_date:"2027-01-30", sort_order:30},
+  {slug:"shaadi",          name:"Shaadi",            icon:"rings",    event_date:"2027-01-30", sort_order:40},
+  {slug:"reception",       name:"Reception",         icon:"glass",    event_date:"2027-01-31", sort_order:50},
+  {slug:"return-journey",  name:"Return Journey",    icon:"suitcase", event_date:"2027-02-01", sort_order:60},
+  {slug:"gifts",           name:"Gifts",             icon:"gift",     event_date:null,         sort_order:70},
+  {slug:"decor",           name:"Decor",             icon:"sparkle",  event_date:null,         sort_order:80},
+];
+const SEED_SECTIONS = [
+  {slug:"tasks",    name:"Tasks",      icon:"check",     kind:"task",     sort_order:10},
+  {slug:"bookings", name:"Bookings",   icon:"calendar",  kind:"booking",  sort_order:20},
+  {slug:"todo",     name:"To-do List", icon:"list",      kind:"task",     sort_order:30},
+  {slug:"shopping", name:"Shopping",   icon:"cart",      kind:"shopping", sort_order:40},
+  {slug:"budget",   name:"Budget",     icon:"wallet",    kind:"budget",   sort_order:50},
+  {slug:"vendors",  name:"Vendors",    icon:"briefcase", kind:"vendor",   sort_order:60},
+  {slug:"guests",   name:"Guests",     icon:"users",     kind:"guest",    sort_order:70},
+  {slug:"team",     name:"Team",       icon:"team",      kind:"team",     sort_order:80},
+  {slug:"calendar", name:"Calendar",   icon:"calendar",  kind:"calendar", sort_order:90},
+];
+/* Sample data for a fictional couple, so the page demonstrates itself on
+   first open. Delete anything you don't want from inside the app. */
+const SEED_ITEMS = [
+  {section:"tasks", title:"Book the pandit", event:"shaadi", status:"done", priority:"high"},
+  {section:"tasks", title:"Finalise the guest list", status:"done", priority:"high"},
+  {section:"tasks", title:"Choose the invitation design", status:"done"},
+  {section:"tasks", title:"Send invitations to family", status:"doing", priority:"high", due_date:"2026-08-20", assignee:"Siri"},
+  {section:"tasks", title:"Plan the sangeet performances", event:"sangeet-mehendi", status:"todo", due_date:"2026-12-15"},
+  {section:"tasks", title:"Arrange airport pickups", event:"journey-there", status:"todo", due_date:"2027-01-15", assignee:"Sitar"},
+  {section:"tasks", title:"Book honeymoon flights", status:"todo", priority:"low", due_date:"2026-10-01"},
+  {section:"tasks", title:"Shortlist reception playlist", event:"reception", status:"todo", priority:"low"},
+  {section:"bookings", title:"Venue — Lakeview Palace", event:"shaadi", status:"confirmed", priority:"high", cost:400000},
+  {section:"bookings", title:"Photographer — Golden Hour Studios", status:"confirmed", priority:"high", cost:150000},
+  {section:"bookings", title:"DJ for the Sangeet", event:"sangeet-mehendi", status:"held", cost:40000},
+  {section:"bookings", title:"Mehendi artist", event:"sangeet-mehendi", status:"enquiry", cost:15000, due_date:"2026-09-05"},
+  {section:"bookings", title:"Caterer — tasting booked", status:"enquiry", priority:"high", due_date:"2026-08-15", assignee:"Sitar"},
+  {section:"shopping", title:"Siri's bridal lehenga", event:"shaadi", status:"bought", priority:"high", cost:80000, assignee:"Siri"},
+  {section:"shopping", title:"Sitar's sherwani", event:"shaadi", status:"ordered", cost:45000},
+  {section:"shopping", title:"Haldi outfits", event:"haldi", status:"bought", priority:"low", cost:8000},
+  {section:"shopping", title:"Jewellery set", event:"shaadi", status:"tobuy", priority:"high", cost:120000, due_date:"2026-11-01"},
+  {section:"shopping", title:"Wedding favours", event:"gifts", status:"tobuy", cost:20000},
+  {section:"vendors", title:"Decor — Petal & Light", event:"decor", status:"booked", priority:"high", cost:250000},
+  {section:"vendors", title:"Florist for the mandap", event:"decor", status:"contacted", due_date:"2026-09-01"},
+  {section:"guests", title:"Sharma family", status:"rsvp", priority:"low", qty:4},
+  {section:"guests", title:"Masi & family", status:"rsvp", priority:"low", qty:3},
+  {section:"guests", title:"College friends", status:"invited", priority:"low", qty:6},
+  {section:"guests", title:"Office colleagues", status:"toinvite", priority:"low", qty:5},
+  {section:"guests", title:"Neighbours", status:"toinvite", priority:"low", qty:2},
+  {section:"guests", title:"Nani", status:"rsvp", priority:"low"},
+  {section:"guests", title:"Cousins from Pune", status:"invited", priority:"low", qty:4},
+  {section:"guests", title:"Family friends", status:"toinvite", priority:"low", qty:3},
+  {section:"team", title:"Bhaiya — transport & logistics", status:"confirmed"},
+  {section:"team", title:"Masi — welcome kits", status:"asked"},
+];
+const SEED_SETTINGS = {"plan_title": "Kalya", "couple_names": "Siri & Sitar", "wedding_date": "2027-01-30", "currency": "₹", "budget_total": 1500000};
+
+/* ===========================================================================
+   3. State
+   =========================================================================== */
+let S = {settings:null, events:[], sections:[], items:[]};
+const UI = {
+  route:  load("wp.route",  {type:"dashboard"}),
+  views:  load("wp.views",  {}),          // per-section: board | list | table
+  filter: null,                            // event id filter inside a section
+  q:      "",
+  sort:   {key:"due_date", dir:1},
+  cal:    null,                            // {y,m} for the calendar section
+  drawer: null,                            // open item id
+  modal:  null,
+  ready:  false,
+};
+const LIVE = !!(CONFIG.SUPABASE_URL && CONFIG.SUPABASE_ANON_KEY);
+
+function load(k,d){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):d; }catch(e){ return d; } }
+function save(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+
+/* ===========================================================================
+   4. Helpers
+   =========================================================================== */
+const uid  = () => (crypto.randomUUID ? crypto.randomUUID()
+                 : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{
+                     const r=Math.random()*16|0; return (c==="x"?r:(r&0x3|0x8)).toString(16);}));
+const esc  = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const icon = (n,cls="ic") => `<svg class="${cls}" aria-hidden="true"><use href="#i-${ICON_NAMES.includes(n)||["board","table","search","plus","x","trash","menu","gear","up","down","left","right","grid","info","moon","download","upload","suitcase","rings","sparkle","flower","music","glass","gift","plane"].includes(n)?n:"sparkle"}"></use></svg>`;
+const $   = s => document.querySelector(s);
+
+const today0 = () => { const d=new Date(); d.setHours(0,0,0,0); return d; };
+function parseD(s){ if(!s) return null; const [y,m,d]=String(s).slice(0,10).split("-").map(Number);
+  if(!y||!m||!d) return null; const x=new Date(y,m-1,d); x.setHours(0,0,0,0); return x; }
+const isoD = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const dayDiff = (a,b) => Math.round((a-b)/86400000);
+function fmtD(s,opts){ const d=parseD(s); return d?d.toLocaleDateString(undefined,opts||{day:"numeric",month:"short",year:"numeric"}):""; }
+
+function money(n){
+  const c = S.settings?.currency ?? "₹";
+  const loc = c==="₹" ? "en-IN" : undefined;
+  return c + new Intl.NumberFormat(loc,{maximumFractionDigits:0}).format(Math.round(Number(n)||0));
+}
+const lineTotal = it => (Number(it.cost)||0) * Math.max(1, Number(it.qty)||1);
+
+const kindOf     = sec => KINDS[sec?.kind] || KINDS.task;
+const sectionOf  = it  => S.sections.find(s=>s.id===it.section_id);
+const eventOf    = it  => S.events.find(e=>e.id===it.event_id);
+const isDone     = it  => { const k=kindOf(sectionOf(it)); return !!k.done && it.status===k.done; };
+const realItems  = ()  => S.items.filter(i=>{ const s=sectionOf(i); return s && s.kind!=="calendar"; });
+
+/** Anchor for a T-minus figure: the item's own event date, else the wedding date. */
+function anchorFor(it){
+  const ev = it && eventOf(it);
+  return (ev && ev.event_date) || S.settings?.wedding_date || null;
+}
+function tMinus(it){
+  const a = parseD(anchorFor(it)), d = parseD(it.due_date);
+  if(!a || !d) return null;
+  return dayDiff(a, d);              // positive = that many days before the event
+}
+const daysToGo   = () => { const w=parseD(S.settings?.wedding_date); return w ? dayDiff(w, today0()) : null; };
+const daysPlanning = () => { const p=parseD(S.settings?.planning_started); return p ? Math.max(0, dayDiff(today0(), p)) : 0; };
+
+function dueState(it){
+  if(isDone(it) || !it.due_date) return null;
+  const n = dayDiff(parseD(it.due_date), today0());
+  if(n < 0)  return {cls:"pill-bad",  text:`${-n}d overdue`};
+  if(n === 0) return {cls:"pill-bad",  text:"Due today"};
+  if(n <= 7) return {cls:"pill-warn", text:`In ${n}d`};
+  return {cls:"pill-mute", text:fmtD(it.due_date,{day:"numeric",month:"short"})};
+}
+function progress(list){
+  const total = list.length, done = list.filter(isDone).length;
+  return {total, done, pct: total ? Math.round(done/total*100) : 0};
+}
+function toast(msg){
+  const t=$("#toast"); t.className="toast"; t.textContent=msg; t.hidden=false;
+  clearTimeout(toast._t); toast._t=setTimeout(()=>{t.hidden=true;},2200);
+}
+
+/* ===========================================================================
+   5. Storage — local browser, or shared Supabase
+   =========================================================================== */
+const LKEY = "wp.data.v2";
+
+const LocalStore = {
+  async init(){
+    const d = load(LKEY, null);
+    if(d && d.settings){ S = d; }
+    else {
+      S.settings = {id:1, ...SEED_SETTINGS, planning_started:isoD(today0())};
+      S.events   = SEED_EVENTS.map(e=>({id:uid(), event_date:null, ...e}));
+      S.sections = SEED_SECTIONS.map(s=>({id:uid(), ...s}));
+      const evId  = Object.fromEntries(S.events.map(e=>[e.slug, e.id]));
+      const secId = Object.fromEntries(S.sections.map(s=>[s.slug, s.id]));
+      S.items = SEED_ITEMS.map((it,n)=>({
+        id:uid(), section_id:secId[it.section], event_id: it.event ? evId[it.event] : null,
+        title:it.title, detail:it.detail||null, status:it.status||"todo",
+        priority:it.priority||"medium", cost:it.cost||0, qty:it.qty||1,
+        due_date:it.due_date||null, assignee:it.assignee||null,
+        sort_order:(n+1)*10, created_at:new Date().toISOString(),
+      }));
+      this.flush();
+    }
+  },
+  flush(){ save(LKEY, S); },
+  async insert(t,row){ S[t].push(row); this.flush(); },
+  async update(t,id,patch){ const r=S[t].find(x=>x.id===id); if(r) Object.assign(r,patch); this.flush(); },
+  async remove(t,id){ S[t]=S[t].filter(x=>x.id!==id); this.flush(); },
+  async saveSettings(patch){ Object.assign(S.settings,patch); this.flush(); },
+};
+
+const SupaStore = {
+  sb:null,
+  async init(){
+    const {createClient} = await import("https://esm.sh/@supabase/supabase-js@2.45.4");
+    this.sb = createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY,
+              {realtime:{params:{eventsPerSecond:5}}});
+    await this.fetchAll();
+    for(const t of ["wp_settings","wp_events","wp_sections","wp_items"]){
+      this.sb.channel("rt-"+t)
+        .on("postgres_changes",{event:"*",schema:"public",table:t},()=>this.refetch())
+        .subscribe();
+    }
+  },
+  async fetchAll(){
+    const [st,ev,se,it] = await Promise.all([
+      this.sb.from("wp_settings").select("*").eq("id",1).maybeSingle(),
+      this.sb.from("wp_events").select("*").order("sort_order"),
+      this.sb.from("wp_sections").select("*").order("sort_order"),
+      this.sb.from("wp_items").select("*").order("sort_order"),
+    ]);
+    const err = st.error||ev.error||se.error||it.error;
+    if(err) throw err;
+    S.settings = st.data || {id:1, ...SEED_SETTINGS, planning_started:isoD(today0())};
+    S.events = ev.data||[]; S.sections = se.data||[]; S.items = it.data||[];
+  },
+  refetch(){
+    clearTimeout(this._t);
+    this._t = setTimeout(async()=>{ try{ await this.fetchAll(); render(); }catch(e){ console.error(e); } }, 160);
+  },
+  table(t){ return {events:"wp_events", sections:"wp_sections", items:"wp_items"}[t]; },
+  async insert(t,row){ const {error}=await this.sb.from(this.table(t)).insert(row); if(error) fail(error); },
+  async update(t,id,patch){ const {error}=await this.sb.from(this.table(t)).update(patch).eq("id",id); if(error) fail(error); },
+  async remove(t,id){ const {error}=await this.sb.from(this.table(t)).delete().eq("id",id); if(error) fail(error); },
+  async saveSettings(patch){
+    const {error}=await this.sb.from("wp_settings").upsert({id:1,...S.settings,...patch}); if(error) fail(error);
+  },
+};
+function fail(e){ console.error(e); toast("Could not save — check your connection"); }
+
+const DB = LIVE ? SupaStore : LocalStore;
+
+/* Optimistic local write, then push to the backend. */
+function mutate(t, id, patch){
+  const row = S[t].find(x=>x.id===id); if(row) Object.assign(row, patch);
+  render();
+  DB.update(t, id, patch);
+}
+function addRow(t, row){ if(!LIVE){ DB.insert(t,row); } else { S[t].push(row); DB.insert(t,row); } render(); }
+function delRow(t, id){ S[t]=S[t].filter(x=>x.id!==id); render(); DB.remove(t,id); }
+function setSettings(patch){ Object.assign(S.settings, patch); render(); DB.saveSettings(patch); }
+
+/* ===========================================================================
+   6. Sidebar
+   =========================================================================== */
+function eventProgress(ev){ return progress(realItems().filter(i=>i.event_id===ev.id)); }
+
+function renderSidebar(){
+  const d = daysToGo();
+  const countdown = d === null
+    ? `<div class="count-n">—</div><div class="count-l">Set your wedding date</div>
+       <button class="navbtn" data-act="settings" style="margin-top:9px">Add the date</button>`
+    : `<div class="count-n num">${Math.abs(d)}</div>
+       <div class="count-l">${d>0?"days to go":d===0?"today!":"days since"}</div>
+       <div class="count-d">${esc(fmtD(S.settings.wedding_date,{weekday:"short",day:"numeric",month:"long",year:"numeric"}))}</div>`;
+
+  const events = S.events.map(ev=>{
+    const p = eventProgress(ev);
+    const on = UI.route.type==="event" && UI.route.id===ev.id;
+    return `<li><button class="navitem" aria-current="${on}" data-act="go-event" data-id="${ev.id}">
+      ${icon(ev.icon)}<span class="navitem-name">${esc(ev.name)}</span>
+      <span class="navpct num">${p.total?p.pct+"%":"—"}</span></button></li>`;
+  }).join("");
+
+  const sections = S.sections.map(sec=>{
+    const on = UI.route.type==="section" && UI.route.id===sec.id;
+    const n  = sec.kind==="calendar" ? "" : S.items.filter(i=>i.section_id===sec.id).length;
+    return `<li><button class="navitem" aria-current="${on}" data-act="go-section" data-id="${sec.id}">
+      ${icon(sec.icon)}<span class="navitem-name">${esc(sec.name)}</span>
+      <span class="navpct num">${n||""}</span></button></li>`;
+  }).join("");
+
+  $("#sidebar").innerHTML = `
+    <div class="brand">
+      <div class="brand-mark"></div>
+      <div>
+        <div class="brand-title">${esc(S.settings.plan_title||"Our Wedding")}</div>
+        ${S.settings.couple_names?`<div class="brand-sub">${esc(S.settings.couple_names)}</div>`:""}
+      </div>
+    </div>
+
+    <button class="navitem" aria-current="${UI.route.type==="dashboard"}" data-act="go-dash">
+      ${icon("grid")}<span class="navitem-name">Dashboard</span></button>
+
+    <div class="count">${countdown}</div>
+
+    <div class="navgroup">
+      <div class="navhead"><span class="eyebrow">Events</span>
+        <button class="navbtn" data-act="manage-events">Manage</button></div>
+      <ul class="nav">${events}</ul>
+    </div>
+
+    <div class="navgroup">
+      <div class="navhead"><span class="eyebrow">Planning</span>
+        <button class="navbtn" data-act="add-section">+ Add tab</button></div>
+      <ul class="nav">${sections}</ul>
+    </div>
+
+    <div class="sidefoot">
+      <button class="linkish" data-act="settings">${icon("gear")}Settings</button>
+      <button class="linkish" data-act="theme">${icon("moon")}Theme</button>
+    </div>`;
+}
+
+/* ===========================================================================
+   7. Topbar
+   =========================================================================== */
+function currentTitle(){
+  if(UI.route.type==="event"){ const e=S.events.find(x=>x.id===UI.route.id); return e?[e.icon,e.name]:["grid","Dashboard"]; }
+  if(UI.route.type==="section"){ const s=S.sections.find(x=>x.id===UI.route.id); return s?[s.icon,s.name]:["grid","Dashboard"]; }
+  return ["grid","Dashboard"];
+}
+function viewFor(id){ return UI.views[id] || "board"; }
+
+function renderTopbar(){
+  const [ic,name] = currentTitle();
+  const sec = UI.route.type==="section" ? S.sections.find(x=>x.id===UI.route.id) : null;
+  const showViews = UI.route.type==="event" || (sec && sec.kind!=="calendar");
+  const key = UI.route.type==="event" ? "ev:"+UI.route.id : (sec?sec.id:"");
+  const v = viewFor(key);
+  const tabs = [["board","Board","board"],["list","List","list"],["table","Table","table"]].map(([k,l,i])=>
+    `<button class="viewtab" role="tab" aria-selected="${v===k}" data-act="view" data-v="${k}" data-key="${key}">
+       ${icon(i)}<span>${l}</span></button>`).join("");
+
+  $("#topbar").innerHTML = `
+    <button class="burger" data-act="nav" aria-label="Menu">${icon("menu")}</button>
+    <div class="crumb">${icon(ic)}${esc(name)}</div>
+    <div class="topspace"></div>
+    ${UI.route.type!=="dashboard" ? `<label class="search">${icon("search")}
+      <input type="search" placeholder="Search" value="${esc(UI.q)}" data-act="q" aria-label="Search items"></label>`:""}
+    ${showViews ? `<div class="viewtabs" role="tablist">${tabs}</div>`:""}`;
+}
+
+/* ===========================================================================
+   8. Dashboard
+   =========================================================================== */
+function statFor(kind){
+  const ids = S.sections.filter(s=>s.kind===kind).map(s=>s.id);
+  return progress(S.items.filter(i=>ids.includes(i.section_id)));
+}
+function budgetNumbers(){
+  const all = realItems();
+  const planned = all.reduce((n,i)=>n+lineTotal(i),0);
+  const spent   = all.filter(isDone).reduce((n,i)=>n+lineTotal(i),0);
+  const target  = Number(S.settings.budget_total)||0;
+  return {planned, spent, target, cap: target||planned};
+}
+function ring(pct,label,sub){
+  const r=54, c=2*Math.PI*r;
+  return `<div class="ring">
+    <svg viewBox="0 0 120 120">
+      <circle cx="60" cy="60" r="${r}" stroke="var(--sunk)" stroke-width="11" fill="none"/>
+      <circle cx="60" cy="60" r="${r}" stroke="var(--accent)" stroke-width="11" fill="none"
+        stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-pct/100)}"/>
+    </svg>
+    <div class="ring-t"><div class="ring-n num">${pct}%</div><div class="ring-l">${esc(label)}</div></div>
+  </div>${sub?`<div style="font-size:12.5px;color:var(--muted);max-width:120px">${sub}</div>`:""}`;
+}
+
+function renderDashboard(){
+  const d = daysToGo(), all = progress(realItems()), b = budgetNumbers();
+  const t = statFor("task"), bk = statFor("booking"), sh = statFor("shopping");
+
+  const boxes = [
+    {i:"check",   l:"Tasks done",         n:t.done,  of:t.total,  f:`${t.pct}% complete`},
+    {i:"calendar",l:"Bookings confirmed", n:bk.done, of:bk.total, f:bk.total?`${bk.total-bk.done} still open`:"Nothing booked yet"},
+    {i:"cart",    l:"Shopping bought",    n:sh.done, of:sh.total, f:sh.total?`${sh.total-sh.done} left to buy`:"Nothing on the list"},
+  ].map(x=>`<div class="box">
+      <div class="box-h">${icon(x.i)}<span>${x.l}</span></div>
+      <div class="box-n num">${x.n}<small> of ${x.of}</small></div>
+      <div class="box-f">${esc(x.f)}</div>
+    </div>`).join("");
+
+  const budgetBox = `<div class="box">
+      <div class="box-h">${icon("wallet")}<span>Budget used</span></div>
+      <div class="box-n num" style="font-size:26px">${esc(money(b.spent))}<small> of ${esc(money(b.cap))}</small></div>
+      <div>
+        <div class="bar gold"><i style="width:${b.cap?Math.min(100,Math.round(b.spent/b.cap*100)):0}%"></i></div>
+        <div class="box-f" style="margin-top:6px">${b.target?`${esc(money(Math.max(0,b.target-b.spent)))} left`:`${esc(money(b.planned))} planned in total`}</div>
+      </div>
+    </div>`;
+
+  const evbtns = S.events.map(ev=>{
+    const p = eventProgress(ev);
+    const dd = ev.event_date ? dayDiff(parseD(ev.event_date), today0()) : null;
+    return `<button class="evbtn" data-act="go-event" data-id="${ev.id}">
+      <span class="evicon">${icon(ev.icon)}</span>
+      <span class="evbody">
+        <span class="evname">${esc(ev.name)}</span>
+        <span class="evmeta">${p.total?`${p.done} of ${p.total} done`:"No tasks yet"}${dd!==null?` · ${dd>0?`in ${dd}d`:dd===0?"today":`${-dd}d ago`}`:""}</span>
+        <span class="bar"><i style="width:${p.pct}%"></i></span>
+      </span>
+      <span class="evpct num">${p.total?p.pct+"%":"—"}</span>
+    </button>`;
+  }).join("");
+
+  const upcoming = realItems()
+    .filter(i=>i.due_date && !isDone(i))
+    .sort((a,b2)=>a.due_date.localeCompare(b2.due_date)).slice(0,7);
+  const upHtml = upcoming.length ? `<ul class="upnext">${upcoming.map(i=>{
+      const st=dueState(i), sec=sectionOf(i), ev=eventOf(i), tm=tMinus(i);
+      return `<li><button class="lrow" style="padding:0;border:0;background:none" data-act="open" data-id="${i.id}">
+        <span class="u-t">${esc(i.title)}</span></button>
+        ${ev?`<span class="evtag">${icon(ev.icon)}${esc(ev.name)}</span>`:""}
+        <span class="u-s">${esc(sec?sec.name:"")}</span>
+        ${tm!==null&&tm>0?`<span class="pill pill-mute num">T−${tm}</span>`:""}
+        ${st?`<span class="pill ${st.cls}">${esc(st.text)}</span>`:""}</li>`;
+    }).join("")}</ul>`
+    : `<div class="empty">Nothing scheduled yet. Add a due date to a task and it will show up here.</div>`;
+
+  const banner = LIVE ? "" : `<div class="banner">${icon("info")}
+    <span><b>Private to this browser.</b> Add your Supabase keys in <code>index.html</code> to share one live plan with everyone. See README.md.</span></div>`;
+
+  $("#view").innerHTML = `${banner}
+    <div class="stack">
+      <section class="hero">
+        <div class="hero-l">
+          <div class="hero-date">${esc(new Date().toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long",year:"numeric"}))}</div>
+          ${d===null
+            ? `<div class="hero-n">Set a date</div><div class="hero-sub">Add your wedding date to start the countdown.</div>
+               <div class="hero-meta"><button class="btn btn-primary btn-sm" data-act="settings">${icon("gear")}Open settings</button></div>`
+            : `<div class="hero-n num">${Math.abs(d)}</div>
+               <div class="hero-sub">${d>0?"days until the Shaadi":d===0?"The day is here":"days since the wedding"}</div>
+               <div class="hero-meta">
+                 <span class="pill pill-mute">${icon("clock")}Planning for ${daysPlanning()} days</span>
+                 <span class="pill pill-mute">${esc(fmtD(S.settings.wedding_date))}</span>
+               </div>`}
+        </div>
+        <div class="hero-r">${ring(all.pct,"planned",`<b>${all.done}</b> of <b>${all.total}</b> things across ${S.events.length} events are done.`)}</div>
+      </section>
+
+      <div class="boxes">${boxes}${budgetBox}</div>
+
+      <section>
+        <div class="navhead" style="padding:0 2px 10px"><span class="eyebrow">Events</span>
+          <button class="navbtn" data-act="manage-events">Add or remove</button></div>
+        <div class="evgrid">${evbtns || `<div class="empty">No events yet — use <b>Manage</b> to add one.</div>`}</div>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><h3>Coming up</h3><span class="eyebrow">Next due</span></div>
+        ${upHtml}
+      </section>
+    </div>`;
+}
+
+/* ===========================================================================
+   9. Item views — board / list / table
+   =========================================================================== */
+function matchQ(i){
+  if(!UI.q) return true;
+  const q = UI.q.toLowerCase();
+  return (i.title||"").toLowerCase().includes(q) || (i.detail||"").toLowerCase().includes(q)
+      || (i.assignee||"").toLowerCase().includes(q);
+}
+function sortItems(list){
+  const {key,dir} = UI.sort;
+  const val = i => {
+    if(key==="cost") return lineTotal(i);
+    if(key==="priority") return ["high","medium","low"].indexOf(i.priority);
+    if(key==="event") return (eventOf(i)?.name||"~");
+    if(key==="section") return (sectionOf(i)?.name||"~");
+    if(key==="due_date") return i.due_date || "9999-12-31";
+    return String(i[key]??"").toLowerCase();
+  };
+  return [...list].sort((a,b)=>{ const x=val(a), y=val(b);
+    return (x>y?1:x<y?-1:0)*dir || String(a.title).localeCompare(String(b.title)); });
+}
+function prioPill(p){
+  const label = (PRIORITIES.find(x=>x[0]===p)||PRIORITIES[1])[1];
+  return `<span class="prio prio-${esc(p||"medium")}"><span class="dot"></span>${label}</span>`;
+}
+function itemCard(i){
+  const st = dueState(i), ev = eventOf(i), tm = tMinus(i), k = kindOf(sectionOf(i));
+  return `<div class="mcard" draggable="true" data-id="${i.id}" data-act="open" tabindex="0" role="button">
+    <div class="mcard-t">${esc(i.title)}</div>
+    ${(ev||st||(tm!==null&&tm>0)) ? `<div class="mcard-m">
+      ${ev?`<span class="evtag">${icon(ev.icon)}${esc(ev.name)}</span>`:""}
+      ${tm!==null&&tm>0?`<span class="pill pill-mute num">T−${tm}</span>`:""}
+      ${st?`<span class="pill ${st.cls}">${esc(st.text)}</span>`:""}
+    </div>`:""}
+    <div class="mcard-f">${prioPill(i.priority)}
+      ${k.money && lineTotal(i) ? `<span class="cost">${esc(money(lineTotal(i)))}</span>`
+        : k.qty && i.qty>1 ? `<span class="cost">${i.qty} people</span>` : ""}</div>
+  </div>`;
+}
+function boardView(list, sec){
+  const k = kindOf(sec);
+  const cols = (k.statuses.length?k.statuses:[["todo","All"]]).map(([sv,sl])=>{
+    const inCol = list.filter(i=>i.status===sv || (!k.statuses.some(s=>s[0]===i.status) && sv===k.statuses[0][0]));
+    return `<div class="col" data-drop="${sv}">
+      <div class="col-h"><h4 class="eyebrow" style="color:var(--ink-2)">${esc(sl)}</h4>
+        <span class="col-n">${inCol.length}</span></div>
+      ${inCol.map(itemCard).join("") || `<div style="font-size:12px;color:var(--faint);padding:8px 4px">Drop here</div>`}
+    </div>`;
+  }).join("");
+  return `<div class="board">${cols}</div>`;
+}
+function listView(list, sec){
+  const k = kindOf(sec);
+  const groups = (k.statuses.length?k.statuses:[["todo","All"]]).map(([sv,sl])=>{
+    const inG = list.filter(i=>i.status===sv || (!k.statuses.some(s=>s[0]===i.status) && sv===k.statuses[0][0]));
+    if(!inG.length) return "";
+    return `<div class="lgroup"><h4 class="eyebrow" style="color:var(--ink-2)">${esc(sl)}</h4>
+        <span class="col-n">${inG.length}</span></div>` + inG.map(i=>{
+      const st=dueState(i), ev=eventOf(i), tm=tMinus(i), done=isDone(i);
+      return `<div class="lrow">
+        <button class="tick" data-on="${done?1:0}" data-act="toggle" data-id="${i.id}"
+          aria-label="Mark ${done?"not done":"done"}">${icon("check")}</button>
+        <button class="lrow-t ${done?"done":""}" data-act="open" data-id="${i.id}" style="background:none;border:0;text-align:left">${esc(i.title)}</button>
+        <span class="lrow-m">
+          ${ev?`<span class="evtag">${icon(ev.icon)}${esc(ev.name)}</span>`:""}
+          ${prioPill(i.priority)}
+          ${tm!==null&&tm>0?`<span class="pill pill-mute num">T−${tm}</span>`:""}
+          ${st?`<span class="pill ${st.cls}">${esc(st.text)}</span>`:""}
+          ${k.money && lineTotal(i)?`<span class="cost">${esc(money(lineTotal(i)))}</span>`:""}
+        </span></div>`;
+    }).join("");
+  }).join("");
+  return `<div class="listwrap">${groups || `<div class="empty">Nothing here yet.</div>`}</div>`;
+}
+function tableView(list, sec){
+  const k = kindOf(sec), showSec = !sec;
+  const cols = [["title","Item"], showSec?["section","Tab"]:null, ["event","Event"], ["status","Status"],
+                ["priority","Priority"], ["due_date","Due"], k.money||showSec?["cost","Cost"]:null, ["assignee","Who"]].filter(Boolean);
+  const head = cols.map(([key,l])=>`<th class="${key==="cost"?"right":""}">
+      <button data-act="sort" data-k="${key}">${l}${UI.sort.key===key?icon(UI.sort.dir>0?"up":"down"):""}</button></th>`).join("");
+  const rows = sortItems(list).map(i=>{
+    const kk = kindOf(sectionOf(i)), st=dueState(i), ev=eventOf(i), tm=tMinus(i);
+    const statuses = kk.statuses.length?kk.statuses:[["todo","—"]];
+    return `<tr>
+      <td><span class="t-title" data-act="open" data-id="${i.id}">${esc(i.title)}</span></td>
+      ${showSec?`<td>${esc(sectionOf(i)?.name||"")}</td>`:""}
+      <td>${ev?`<span class="evtag">${icon(ev.icon)}${esc(ev.name)}</span>`:`<span style="color:var(--faint)">—</span>`}</td>
+      <td><select class="input" style="padding:3px 6px;font-size:12.5px" data-act="status" data-id="${i.id}">
+        ${statuses.map(([sv,sl])=>`<option value="${sv}" ${i.status===sv?"selected":""}>${esc(sl)}</option>`).join("")}</select></td>
+      <td><select class="input" style="padding:3px 6px;font-size:12.5px" data-act="prio" data-id="${i.id}">
+        ${PRIORITIES.map(([pv,pl])=>`<option value="${pv}" ${(i.priority||"medium")===pv?"selected":""}>${pl}</option>`).join("")}</select></td>
+      <td>${i.due_date?`${esc(fmtD(i.due_date,{day:"numeric",month:"short"}))}
+        ${tm!==null&&tm>0?`<span class="pill pill-mute num" style="margin-left:5px">T−${tm}</span>`:""}
+        ${st&&st.cls!=="pill-mute"?`<span class="pill ${st.cls}" style="margin-left:5px">${esc(st.text)}</span>`:""}`
+        :`<span style="color:var(--faint)">—</span>`}</td>
+      ${(k.money||showSec)?`<td class="right">${lineTotal(i)?esc(money(lineTotal(i))):`<span style="color:var(--faint)">—</span>`}</td>`:""}
+      <td>${esc(i.assignee||"")||`<span style="color:var(--faint)">—</span>`}</td>
+    </tr>`;
+  }).join("");
+  return `<div class="tablewrap"><table><thead><tr>${head}</tr></thead>
+    <tbody>${rows || `<tr><td colspan="${cols.length}"><div class="empty">Nothing here yet.</div></td></tr>`}</tbody></table></div>`;
+}
+function renderItems(list, sec, key){
+  const v = viewFor(key);
+  if(!list.length && !UI.q) return `<div class="listwrap"><div class="empty">
+      <h4>Nothing here yet</h4>Add your first ${esc(kindOf(sec).label.toLowerCase())} using the box above.</div></div>`;
+  if(!list.length) return `<div class="listwrap"><div class="empty"><h4>No matches</h4>Nothing matches “${esc(UI.q)}”.</div></div>`;
+  return v==="table" ? tableView(list,sec) : v==="list" ? listView(list,sec) : boardView(list,sec);
+}
+
+/* ===========================================================================
+   10. Section view
+   =========================================================================== */
+function eventChips(){
+  return `<div class="chips">
+    <button class="chip" aria-pressed="${!UI.filter}" data-act="filter" data-id="">All events</button>
+    ${S.events.map(e=>`<button class="chip" aria-pressed="${UI.filter===e.id}" data-act="filter" data-id="${e.id}">
+       ${icon(e.icon)}${esc(e.name)}</button>`).join("")}</div>`;
+}
+function renderSection(sec){
+  if(sec.kind==="calendar") return renderCalendar();
+  let list = S.items.filter(i=>i.section_id===sec.id).filter(matchQ);
+  if(UI.filter) list = list.filter(i=>i.event_id===UI.filter);
+  const p = progress(list), k = kindOf(sec);
+  const cost = k.money ? list.reduce((n,i)=>n+lineTotal(i),0) : 0;
+
+  $("#view").innerHTML = `
+    <form class="quickadd" data-act="add-item" data-section="${sec.id}">
+      <input class="input" name="title" placeholder="Add a ${esc(k.label.toLowerCase())} to ${esc(sec.name)}…" autocomplete="off" required>
+      <select class="input" name="event_id" style="width:auto" aria-label="Event">
+        <option value="">No event</option>
+        ${S.events.map(e=>`<option value="${e.id}" ${UI.filter===e.id?"selected":""}>${esc(e.name)}</option>`).join("")}
+      </select>
+      <select class="input" name="priority" style="width:auto" aria-label="Priority">
+        ${PRIORITIES.map(([v,l])=>`<option value="${v}" ${v==="medium"?"selected":""}>${l}</option>`).join("")}
+      </select>
+      <button class="btn btn-primary" type="submit">${icon("plus")}Add</button>
+    </form>
+
+    <div class="toolbar">
+      ${eventChips()}
+      <div class="topspace"></div>
+      <span class="pill pill-mute num">${p.done} of ${p.total} done · ${p.pct}%</span>
+      ${k.money && cost ? `<span class="pill pill-mute num">${esc(money(cost))}</span>`:""}
+    </div>
+    <div style="margin-bottom:16px"><div class="bar"><i style="width:${p.pct}%"></i></div></div>
+
+    ${renderItems(list, sec, sec.id)}`;
+}
+
+/* ===========================================================================
+   11. Event view
+   =========================================================================== */
+function renderEvent(ev){
+  let list = S.items.filter(i=>i.event_id===ev.id && sectionOf(i)?.kind!=="calendar").filter(matchQ);
+  const p = progress(list);
+  const cost = list.reduce((n,i)=>n+lineTotal(i),0);
+  const dd = ev.event_date ? dayDiff(parseD(ev.event_date), today0()) : null;
+
+  const bySection = S.sections.filter(s=>s.kind!=="calendar").map(s=>{
+    const inS = list.filter(i=>i.section_id===s.id);
+    if(!inS.length) return "";
+    const ps = progress(inS);
+    return `<div class="lrow" style="cursor:default">
+      ${icon(s.icon)}<span class="lrow-t">${esc(s.name)}</span>
+      <span class="lrow-m" style="gap:14px">
+        <span style="width:110px"><span class="bar"><i style="width:${ps.pct}%"></i></span></span>
+        <span class="col-n num" style="width:74px;text-align:right">${ps.done} / ${ps.total}</span></span></div>`;
+  }).join("");
+
+  $("#view").innerHTML = `
+    <div class="stack">
+      <section class="hero">
+        <div class="hero-l">
+          <div class="hero-date">${esc(ev.event_date?fmtD(ev.event_date,{weekday:"long",day:"numeric",month:"long",year:"numeric"}):"No date set")}</div>
+          <div class="hero-n" style="font-size:clamp(34px,5vw,52px);display:flex;align-items:center;gap:14px">
+            <span class="evicon" style="width:52px;height:52px">${icon(ev.icon)}</span>${esc(ev.name)}</div>
+          <div class="hero-meta">
+            ${dd!==null?`<span class="pill pill-mute num">${dd>0?`in ${dd} days`:dd===0?"today":`${-dd} days ago`}</span>`:""}
+            <span class="pill pill-mute num">${p.done} of ${p.total} done</span>
+            ${cost?`<span class="pill pill-mute num">${esc(money(cost))}</span>`:""}
+            <button class="btn btn-sm" data-act="manage-events">${icon("gear")}Edit event</button>
+          </div>
+        </div>
+        <div class="hero-r">${ring(p.pct,"planned",`Everything tagged <b>${esc(ev.name)}</b>, across all your planning tabs.`)}</div>
+      </section>
+
+      ${bySection?`<section class="card"><div class="card-h"><h3>Progress by tab</h3></div>${bySection}</section>`:""}
+
+      <section>
+        <div class="navhead" style="padding:0 2px 10px"><span class="eyebrow">Everything for ${esc(ev.name)}</span></div>
+        ${renderItems(list, null, "ev:"+ev.id)}
+      </section>
+    </div>`;
+}
+
+/* ===========================================================================
+   12. Calendar
+   =========================================================================== */
+function renderCalendar(){
+  const now = new Date();
+  if(!UI.cal){ const w=parseD(S.settings.wedding_date)||now; UI.cal={y:w.getFullYear(), m:w.getMonth()}; }
+  const {y,m} = UI.cal;
+  const first = new Date(y,m,1), start = new Date(first);
+  start.setDate(1 - ((first.getDay()+6)%7));           // grid starts on Monday
+  const wed = S.settings.wedding_date, tISO = isoD(today0());
+
+  const cells = [];
+  for(let n=0;n<42;n++){
+    const d = new Date(start); d.setDate(start.getDate()+n);
+    const iso = isoD(d), out = d.getMonth()!==m;
+    const evs = S.events.filter(e=>e.event_date===iso);
+    const its = S.items.filter(i=>i.due_date===iso && sectionOf(i)?.kind!=="calendar").filter(matchQ);
+    cells.push(`<div class="cal-d ${out?"out":""} ${iso===tISO?"today":""} ${iso===wed?"wed":""}">
+      <div class="cal-n">${d.getDate()}</div>
+      ${evs.map(e=>`<div class="cal-mark">${esc(e.name)}</div>`).join("")}
+      ${its.slice(0,3).map(i=>`<button class="cal-e ${isDone(i)?"done":""} ${!isDone(i)&&iso<tISO?"late":""}"
+          data-act="open" data-id="${i.id}">${esc(i.title)}</button>`).join("")}
+      ${its.length>3?`<div class="cal-n">+${its.length-3} more</div>`:""}
+    </div>`);
+  }
+  $("#view").innerHTML = `
+    <div class="calhead">
+      <button class="btn btn-sm" data-act="cal" data-d="-1" aria-label="Previous month">${icon("left")}</button>
+      <button class="btn btn-sm" data-act="cal" data-d="1" aria-label="Next month">${icon("right")}</button>
+      <h3>${MONTHS[m]} ${y}</h3>
+      <button class="btn btn-sm" data-act="cal" data-d="0">Today</button>
+      <div class="topspace"></div>
+      <span class="pill pill-mute">Everything with a due date</span>
+    </div>
+    <div class="cal">${DOW.map(d=>`<div class="cal-dow">${d}</div>`).join("")}${cells.join("")}</div>`;
+}
+
+/* ===========================================================================
+   13. Item drawer
+   =========================================================================== */
+function openDrawer(id){ UI.drawer = id; renderOverlay(); }
+function closeOverlay(){ UI.drawer = null; UI.modal = null; renderOverlay(); }
+
+function drawerHtml(i){
+  const sec = sectionOf(i), k = kindOf(sec);
+  const statuses = k.statuses.length?k.statuses:[["todo","—"]];
+  const anchor = anchorFor(i), tm = tMinus(i);
+  return `<div class="scrim" data-act="close"></div>
+  <aside class="drawer" role="dialog" aria-label="Edit item">
+    <div class="drawer-h">${icon(sec?sec.icon:"check")}<h3>${esc(sec?sec.name:"Item")}</h3>
+      <button class="btn btn-ghost btn-sm" data-act="close" aria-label="Close">${icon("x")}</button></div>
+    <div class="drawer-b">
+      <label class="field"><span>Title</span>
+        <input class="input" data-f="title" value="${esc(i.title)}"></label>
+
+      <div class="grid2">
+        <label class="field"><span>Event</span>
+          <select class="input" data-f="event_id"><option value="">No event</option>
+            ${S.events.map(e=>`<option value="${e.id}" ${i.event_id===e.id?"selected":""}>${esc(e.name)}</option>`).join("")}
+          </select></label>
+        <label class="field"><span>Planning tab</span>
+          <select class="input" data-f="section_id">
+            ${S.sections.filter(s=>s.kind!=="calendar").map(s=>`<option value="${s.id}" ${i.section_id===s.id?"selected":""}>${esc(s.name)}</option>`).join("")}
+          </select></label>
+      </div>
+
+      <div class="grid2">
+        <label class="field"><span>Status</span>
+          <select class="input" data-f="status">
+            ${statuses.map(([v,l])=>`<option value="${v}" ${i.status===v?"selected":""}>${esc(l)}</option>`).join("")}
+          </select></label>
+        <label class="field"><span>Priority</span>
+          <select class="input" data-f="priority">
+            ${PRIORITIES.map(([v,l])=>`<option value="${v}" ${(i.priority||"medium")===v?"selected":""}>${l}</option>`).join("")}
+          </select></label>
+      </div>
+
+      <div class="grid2">
+        <label class="field"><span>Due date</span>
+          <input class="input" type="date" data-f="due_date" value="${esc(i.due_date||"")}"></label>
+        <label class="field"><span>or T− days before</span>
+          <input class="input num" type="number" min="0" data-f="tminus" placeholder="${anchor?"e.g. 30":"set a date first"}"
+            value="${tm!==null&&tm>=0?tm:""}" ${anchor?"":"disabled"}></label>
+      </div>
+      ${anchor?`<div style="font-size:11.5px;color:var(--muted);margin-top:-6px">
+        Counting back from ${esc(fmtD(anchor))}${eventOf(i)?` (${esc(eventOf(i).name)})`:" (wedding day)"}.</div>`:""}
+
+      <div class="grid2">
+        ${k.money?`<label class="field"><span>Cost (${esc(S.settings.currency)})</span>
+          <input class="input num" type="number" min="0" step="1" data-f="cost" value="${Number(i.cost)||0}"></label>`:""}
+        ${k.qty?`<label class="field"><span>How many</span>
+          <input class="input num" type="number" min="1" step="1" data-f="qty" value="${Number(i.qty)||1}"></label>`:""}
+        <label class="field"><span>Who's on it</span>
+          <input class="input" data-f="assignee" value="${esc(i.assignee||"")}" placeholder="Name"></label>
+      </div>
+
+      <label class="field"><span>Notes</span>
+        <textarea class="input" data-f="detail" placeholder="Anything worth remembering…">${esc(i.detail||"")}</textarea></label>
+    </div>
+    <div class="drawer-f">
+      <button class="btn btn-danger btn-sm" data-act="del-item" data-id="${i.id}">${icon("trash")}Delete</button>
+      <div class="topspace"></div>
+      <button class="btn btn-primary" data-act="close">Done</button>
+    </div>
+  </aside>`;
+}
+
+/* ===========================================================================
+   14. Modals — events, add tab, settings
+   =========================================================================== */
+function iconPickerHtml(sel, act){
+  return `<div class="icongrid">${ICON_NAMES.map(n=>
+    `<button type="button" class="iconopt" aria-pressed="${n===sel}" data-act="${act}" data-icon="${n}"
+      aria-label="${n}">${icon(n)}</button>`).join("")}</div>`;
+}
+function modalEvents(){
+  const rows = S.events.map((e,idx)=>`<div class="mgrow">
+      <button class="iconpick" data-act="pick-icon" data-t="events" data-id="${e.id}" aria-label="Change icon">${icon(e.icon)}</button>
+      <input class="input" value="${esc(e.name)}" data-act="ev-name" data-id="${e.id}" aria-label="Event name">
+      <input class="input" type="date" style="width:150px" value="${esc(e.event_date||"")}" data-act="ev-date" data-id="${e.id}" aria-label="Event date">
+      <button class="btn btn-ghost btn-sm" data-act="ev-move" data-id="${e.id}" data-d="-1" ${idx===0?"disabled":""} aria-label="Move up">${icon("up")}</button>
+      <button class="btn btn-ghost btn-sm" data-act="ev-move" data-id="${e.id}" data-d="1" ${idx===S.events.length-1?"disabled":""} aria-label="Move down">${icon("down")}</button>
+      <button class="btn btn-ghost btn-sm" data-act="ev-del" data-id="${e.id}" aria-label="Delete">${icon("trash")}</button>
+    </div>`).join("");
+  return modalShell("Manage events", `
+    ${rows || `<div class="empty">No events yet.</div>`}
+    <form class="mgrow" data-act="add-event" style="background:var(--accent-wash);border-color:var(--accent)">
+      <input class="input" name="name" data-keep="new-event" placeholder="New event name — e.g. Mata Ki Chowki" required>
+      <button class="btn btn-primary btn-sm" type="submit">${icon("plus")}Add event</button>
+    </form>
+    <p style="font-size:12px;color:var(--muted);margin:0">Deleting an event keeps its tasks — they just lose the tag.</p>`);
+}
+function modalSection(){
+  return modalShell("Add a planning tab", `
+    <form data-act="add-section-form" style="display:flex;flex-direction:column;gap:12px">
+      <label class="field"><span>Tab name</span>
+        <input class="input" name="name" data-keep="new-section" placeholder="Music, Mehendi artists, Paperwork…" required autofocus></label>
+      <label class="field"><span>What goes in it</span>
+        <select class="input" name="kind" data-keep="new-section-kind">
+          ${Object.entries(KINDS).filter(([k])=>k!=="calendar").map(([k,v])=>
+            `<option value="${k}" ${k==="task"?"selected":""}>${v.label}s — ${v.statuses.map(s=>s[1]).join(" → ")}</option>`).join("")}
+        </select></label>
+      <label class="field"><span>Icon</span></label>
+      ${iconPickerHtml(UI._newIcon||"star","new-section-icon")}
+      <div style="display:flex;gap:10px;justify-content:flex-end">
+        <button type="button" class="btn" data-act="close">Cancel</button>
+        <button class="btn btn-primary" type="submit">${icon("plus")}Add tab</button>
+      </div>
+    </form>
+    <hr style="border:0;border-top:1px solid var(--line);margin:4px 0">
+    <span class="eyebrow">Your tabs</span>
+    ${S.sections.map(s=>`<div class="mgrow">
+        <button class="iconpick" data-act="pick-icon" data-t="sections" data-id="${s.id}" aria-label="Change icon">${icon(s.icon)}</button>
+        <input class="input" value="${esc(s.name)}" data-act="sec-name" data-id="${s.id}" aria-label="Tab name">
+        <span class="pill pill-mute">${esc(kindOf(s).label)}</span>
+        <button class="btn btn-ghost btn-sm" data-act="sec-del" data-id="${s.id}" aria-label="Delete">${icon("trash")}</button>
+      </div>`).join("")}`);
+}
+function modalIcons(){
+  const {t,id} = UI.modal.arg, row = S[t].find(x=>x.id===id);
+  return modalShell(`Icon for ${row?row.name:""}`, iconPickerHtml(row?.icon, "set-icon"));
+}
+function modalSettings(){
+  const s = S.settings;
+  return modalShell("Settings", `
+    <div class="grid2">
+      <label class="field"><span>Plan title</span>
+        <input class="input" data-s="plan_title" value="${esc(s.plan_title||"")}"></label>
+      <label class="field"><span>Couple</span>
+        <input class="input" data-s="couple_names" value="${esc(s.couple_names||"")}" placeholder="Siri & Sitar"></label>
+    </div>
+    <div class="grid2">
+      <label class="field"><span>Wedding date</span>
+        <input class="input" type="date" data-s="wedding_date" value="${esc(s.wedding_date||"")}"></label>
+      <label class="field"><span>Planning started</span>
+        <input class="input" type="date" data-s="planning_started" value="${esc(s.planning_started||"")}"></label>
+    </div>
+    <div class="grid2">
+      <label class="field"><span>Currency symbol</span>
+        <input class="input" data-s="currency" value="${esc(s.currency||"₹")}" maxlength="3"></label>
+      <label class="field"><span>Total budget (0 = no cap)</span>
+        <input class="input num" type="number" min="0" data-s="budget_total" value="${Number(s.budget_total)||0}"></label>
+    </div>
+    <hr style="border:0;border-top:1px solid var(--line)">
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+      <button class="btn btn-sm" data-act="export">${icon("download")}Export backup</button>
+      <button class="btn btn-sm" data-act="import">${icon("upload")}Import backup</button>
+      <button class="btn btn-sm" data-act="theme">${icon("moon")}Switch theme</button>
+    </div>
+    <p style="font-size:12px;color:var(--muted);margin:0">
+      ${LIVE ? "Connected to your shared Supabase project — everyone with the link sees the same plan, live."
+             : "Running on this browser only. Add your Supabase keys near the top of <code>index.html</code> to share one live plan."}</p>`);
+}
+function modalShell(title, body){
+  return `<div class="scrim" data-act="close"></div>
+  <div class="modal" role="dialog" aria-label="${esc(title)}">
+    <div class="modal-h"><h3>${esc(title)}</h3>
+      <button class="btn btn-ghost btn-sm" data-act="close" aria-label="Close">${icon("x")}</button></div>
+    <div class="modal-b">${body}</div>
+  </div>`;
+}
+/* A stable identity for a field, so a re-render can put the caret back where
+   it was. Fields the app itself recomputes (due_date after a T− edit) must
+   never have their value restored — only [data-keep] fields carry that. */
+const keyOf = el => el.dataset.keep ? "k:"+el.dataset.keep
+                  : el.dataset.f ? "f:"+el.dataset.f
+                  : el.dataset.s ? "s:"+el.dataset.s
+                  : (el.dataset.act && el.dataset.id) ? el.dataset.act+":"+el.dataset.id
+                  : el.name ? "n:"+el.name : null;
+
+function renderOverlay(){
+  const o = $("#overlay");
+
+  // Remember half-typed values in "add new" forms, plus the caret position.
+  const keep = {};
+  o.querySelectorAll("[data-keep]").forEach(el=>{ keep["k:"+el.dataset.keep] = el.value; });
+  const ae = document.activeElement;
+  const focusKey = (ae && o.contains(ae) && ae.dataset) ? keyOf(ae) : null;
+  const caret = focusKey && ae.setSelectionRange ? ae.selectionStart : null;
+
+  if(UI.drawer){
+    const i = S.items.find(x=>x.id===UI.drawer);
+    if(!i){ UI.drawer=null; o.innerHTML=""; return; }
+    o.innerHTML = drawerHtml(i);
+  } else if(UI.modal){
+    o.innerHTML = UI.modal.kind==="events"   ? modalEvents()
+                : UI.modal.kind==="section"  ? modalSection()
+                : UI.modal.kind==="icons"    ? modalIcons()
+                : UI.modal.kind==="settings" ? modalSettings() : "";
+  } else { o.innerHTML = ""; return; }
+
+  o.querySelectorAll("[data-keep]").forEach(el=>{
+    const v = keep["k:"+el.dataset.keep]; if(v!==undefined) el.value = v;
+  });
+  if(focusKey){
+    const el = [...o.querySelectorAll("input,select,textarea")].find(x=>keyOf(x)===focusKey);
+    if(el){ el.focus(); if(caret!=null){ try{ el.setSelectionRange(caret,caret); }catch(_){} } }
+  }
+}
+
+/* ===========================================================================
+   15. Render
+   =========================================================================== */
+function render(){
+  if(!UI.ready) return;
+  renderSidebar(); renderTopbar();
+  if(UI.route.type==="event"){
+    const ev = S.events.find(x=>x.id===UI.route.id);
+    if(ev) renderEvent(ev); else { UI.route={type:"dashboard"}; renderDashboard(); }
+  } else if(UI.route.type==="section"){
+    const sec = S.sections.find(x=>x.id===UI.route.id);
+    if(sec) renderSection(sec); else { UI.route={type:"dashboard"}; renderDashboard(); }
+  } else renderDashboard();
+  renderOverlay();
+  save("wp.route", UI.route);
+}
+function go(route){ UI.route=route; UI.q=""; UI.filter=null; document.body.classList.remove("nav-open"); window.scrollTo(0,0); render(); }
+
+/* ===========================================================================
+   16. Events
+   =========================================================================== */
+function nextOrder(t){ return (S[t].reduce((n,x)=>Math.max(n,x.sort_order||0),0)) + 10; }
+function slugify(s){ return String(s).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40)
+                     || "x-"+Math.random().toString(36).slice(2,7); }
+function uniqueSlug(t,base){ let s=slugify(base), n=2; while(S[t].some(x=>x.slug===s)){ s=slugify(base)+"-"+n++; } return s; }
+
+document.addEventListener("click", e=>{
+  const el = e.target.closest("[data-act]"); if(!el) return;
+  const a = el.dataset.act, id = el.dataset.id;
+
+  switch(a){
+    case "nav":        document.body.classList.toggle("nav-open"); return;
+    case "go-dash":    return go({type:"dashboard"});
+    case "go-event":   return go({type:"event", id});
+    case "go-section": return go({type:"section", id});
+    case "close":      return closeOverlay();
+    case "open":       e.preventDefault(); return openDrawer(id);
+
+    case "view":       UI.views[el.dataset.key]=el.dataset.v; save("wp.views",UI.views); return render();
+    case "filter":     UI.filter = id || null; return render();
+    case "sort":       { const k=el.dataset.k;
+                         UI.sort = UI.sort.key===k ? {key:k, dir:-UI.sort.dir} : {key:k, dir:1}; return render(); }
+    case "cal":        { const d=Number(el.dataset.d);
+                         if(d===0){ const n=new Date(); UI.cal={y:n.getFullYear(), m:n.getMonth()}; }
+                         else { let {y,m}=UI.cal; m+=d; if(m<0){m=11;y--;} if(m>11){m=0;y++;} UI.cal={y,m}; }
+                         return render(); }
+    case "toggle":     { const it=S.items.find(x=>x.id===id); if(!it) return;
+                         const k=kindOf(sectionOf(it));
+                         return mutate("items", id, {status: isDone(it) ? k.statuses[0][0] : k.done}); }
+
+    case "manage-events": UI.modal={kind:"events"}; return renderOverlay();
+    case "add-section":   UI.modal={kind:"section"}; return renderOverlay();
+    case "settings":      UI.modal={kind:"settings"}; return renderOverlay();
+    case "pick-icon":     UI.modal={kind:"icons", arg:{t:el.dataset.t, id}}; return renderOverlay();
+    case "set-icon":      { const {t,id:rid}=UI.modal.arg;
+                            mutate(t, rid, {icon: el.dataset.icon});
+                            UI.modal={kind: t==="events"?"events":"section"}; return renderOverlay(); }
+    case "new-section-icon": UI._newIcon = el.dataset.icon; return renderOverlay();
+
+    case "ev-move":   { const d=Number(el.dataset.d), i=S.events.findIndex(x=>x.id===id), j=i+d;
+                        if(j<0||j>=S.events.length) return;
+                        const a1=S.events[i].sort_order, b1=S.events[j].sort_order;
+                        mutate("events", S.events[i].id, {sort_order:b1});
+                        mutate("events", S.events[j].id, {sort_order:a1});
+                        S.events.sort((x,y)=>x.sort_order-y.sort_order); return renderOverlay(); }
+    case "ev-del":    { const ev=S.events.find(x=>x.id===id); if(!ev) return;
+                        if(!confirm(`Remove “${ev.name}”? Its tasks stay, but lose the event tag.`)) return;
+                        S.items.forEach(i=>{ if(i.event_id===id) i.event_id=null; });
+                        if(UI.route.type==="event"&&UI.route.id===id) UI.route={type:"dashboard"};
+                        delRow("events", id); return renderOverlay(); }
+    case "sec-del":   { const sec=S.sections.find(x=>x.id===id); if(!sec) return;
+                        const n=S.items.filter(i=>i.section_id===id).length;
+                        if(!confirm(`Delete the “${sec.name}” tab${n?` and its ${n} item${n>1?"s":""}`:""}?`)) return;
+                        S.items=S.items.filter(i=>i.section_id!==id);
+                        if(UI.route.type==="section"&&UI.route.id===id) UI.route={type:"dashboard"};
+                        delRow("sections", id); return renderOverlay(); }
+
+    case "del-item":  { if(!confirm("Delete this item?")) return;
+                        UI.drawer=null; return delRow("items", id); }
+    case "theme":     { const cur=document.documentElement.dataset.theme
+                          || (matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
+                        const next = cur==="dark"?"light":"dark";
+                        document.documentElement.dataset.theme=next; save("wp.theme",next); return; }
+    case "export":    return doExport();
+    case "import":    return doImport();
+  }
+});
+
+/* Forms */
+document.addEventListener("submit", e=>{
+  const f = e.target.closest("[data-act]"); if(!f) return;
+  e.preventDefault();
+  const fd = new FormData(f);
+
+  if(f.dataset.act==="add-item"){
+    const title=(fd.get("title")||"").toString().trim(); if(!title) return;
+    const sec=S.sections.find(x=>x.id===f.dataset.section); if(!sec) return;
+    addRow("items", {
+      id:uid(), section_id:sec.id, event_id:(fd.get("event_id")||null)||null,
+      title, detail:null, status:kindOf(sec).statuses[0][0],
+      priority:(fd.get("priority")||"medium").toString(),
+      cost:0, qty:1, due_date:null, assignee:null,
+      sort_order:nextOrder("items"), created_at:new Date().toISOString(),
+    });
+    // render() has just replaced #view, so re-find the live form to keep typing.
+    const live = document.querySelector('form[data-act="add-item"] [name="title"]');
+    if(live){ live.value=""; live.focus(); }
+    return;
+  }
+  if(f.dataset.act==="add-event"){
+    const name=(fd.get("name")||"").toString().trim(); if(!name) return;
+    addRow("events", {id:uid(), slug:uniqueSlug("events",name), name, icon:"sparkle",
+                      event_date:null, sort_order:nextOrder("events"), created_at:new Date().toISOString()});
+    const live = document.querySelector('[data-keep="new-event"]');   // clear after the re-render
+    if(live){ live.value=""; live.focus(); }
+    return;
+  }
+  if(f.dataset.act==="add-section-form"){
+    const name=(fd.get("name")||"").toString().trim(); if(!name) return;
+    const sec={id:uid(), slug:uniqueSlug("sections",name), name, icon:UI._newIcon||"star",
+               kind:(fd.get("kind")||"task").toString(), sort_order:nextOrder("sections"),
+               created_at:new Date().toISOString()};
+    UI._newIcon=null; addRow("sections", sec); closeOverlay(); return go({type:"section", id:sec.id});
+  }
+});
+
+/* Inline edits */
+document.addEventListener("change", e=>{
+  const el = e.target;
+
+  // drawer fields
+  const d = el.dataset.f;
+  if(d && UI.drawer){
+    const it = S.items.find(x=>x.id===UI.drawer); if(!it) return;
+    if(d==="tminus"){
+      const anchor = parseD(anchorFor(it)); if(!anchor) return;
+      const n = el.value===""?null:Math.max(0, Number(el.value)||0);
+      if(n===null) return mutate("items", it.id, {due_date:null});
+      const due = new Date(anchor); due.setDate(anchor.getDate()-n);
+      return mutate("items", it.id, {due_date:isoD(due)});
+    }
+    const v = ["cost","qty"].includes(d) ? Number(el.value)||0
+            : ["event_id","due_date","assignee","detail"].includes(d) ? (el.value||null)
+            : el.value;
+    return mutate("items", it.id, {[d]:v});
+  }
+
+  // settings fields
+  const s = el.dataset.s;
+  if(s){
+    const v = s==="budget_total" ? Number(el.value)||0
+            : ["wedding_date","planning_started"].includes(s) ? (el.value||null) : el.value;
+    return setSettings({[s]:v});
+  }
+
+  const a = el.dataset.act, id = el.dataset.id;
+  if(a==="status")  return mutate("items", id, {status:el.value});
+  if(a==="prio")    return mutate("items", id, {priority:el.value});
+  if(a==="ev-name") return mutate("events", id, {name:el.value});
+  if(a==="ev-date") return mutate("events", id, {event_date:el.value||null});
+  if(a==="sec-name")return mutate("sections", id, {name:el.value});
+});
+
+/* Search (debounced, keeps focus) */
+let qT;
+document.addEventListener("input", e=>{
+  if(e.target.dataset.act!=="q") return;
+  UI.q = e.target.value;
+  clearTimeout(qT);
+  qT = setTimeout(()=>{
+    render();
+    const box = document.querySelector('[data-act="q"]');
+    if(box){ box.focus(); box.setSelectionRange(box.value.length, box.value.length); }
+  }, 220);
+});
+
+/* Keyboard */
+document.addEventListener("keydown", e=>{
+  if(e.key==="Escape" && (UI.drawer||UI.modal)) closeOverlay();
+  if(e.key==="Enter" && e.target.classList?.contains("mcard")) openDrawer(e.target.dataset.id);
+});
+
+/* Drag & drop between board columns */
+let dragId = null;
+document.addEventListener("dragstart", e=>{
+  const c = e.target.closest(".mcard"); if(!c) return;
+  dragId = c.dataset.id; c.classList.add("dragging");
+  e.dataTransfer.effectAllowed = "move";
+  try{ e.dataTransfer.setData("text/plain", dragId); }catch(_){}
+});
+document.addEventListener("dragend", e=>{ e.target.closest?.(".mcard")?.classList.remove("dragging"); dragId=null; });
+document.addEventListener("dragover", e=>{
+  const col = e.target.closest(".col"); if(!col||!dragId) return;
+  e.preventDefault(); e.dataTransfer.dropEffect="move";
+  document.querySelectorAll(".col.over").forEach(c=>c.classList.remove("over"));
+  col.classList.add("over");
+});
+document.addEventListener("drop", e=>{
+  const col = e.target.closest(".col"); if(!col||!dragId) return;
+  e.preventDefault();
+  const id = dragId; dragId = null;
+  mutate("items", id, {status: col.dataset.drop});
+});
+
+/* Backup */
+function doExport(){
+  const blob = new Blob([JSON.stringify({exported:new Date().toISOString(), ...S}, null, 2)],
+                        {type:"application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `wedding-plan-${isoD(today0())}.json`;
+  a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 2000);
+  toast("Backup downloaded");
+}
+function doImport(){
+  const inp = document.createElement("input");
+  inp.type="file"; inp.accept="application/json";
+  inp.onchange = async () => {
+    const file = inp.files[0]; if(!file) return;
+    let d; try{ d = JSON.parse(await file.text()); }catch(_){ return toast("That file isn't a valid backup"); }
+    if(!d.settings || !Array.isArray(d.items)) return toast("That file isn't a valid backup");
+    if(!confirm("Replace everything in this plan with the backup?")) return;
+    if(LIVE) return toast("Import into a live plan isn't supported — restore via Supabase");
+    S = {settings:d.settings, events:d.events||[], sections:d.sections||[], items:d.items||[]};
+    LocalStore.flush(); closeOverlay(); render(); toast("Backup restored");
+  };
+  inp.click();
+}
+
+/* ===========================================================================
+   17. Boot
+   =========================================================================== */
+(async function boot(){
+  const t = load("wp.theme", null);
+  if(t) document.documentElement.dataset.theme = t;
+
+  $("#view").innerHTML = `<div class="empty"><h4>Opening your plan…</h4></div>`;
+  try{
+    await DB.init();
+  }catch(err){
+    console.error(err);
+    $("#view").innerHTML = `<div class="banner" style="background:var(--bad-wash);color:var(--bad)">
+      ${icon("info")}<span><b>Couldn't reach the shared plan.</b> Check the Supabase URL and key in
+      <code>index.html</code>, and that you ran <code>schema.sql</code>. Details are in the browser console.</span></div>`;
+    return;
+  }
+  UI.ready = true;
+  render();
+})();
+</script>
+</body>
+</html>
