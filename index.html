@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
 <title>Kalya</title>
 <style>
 /* ---------------------------------------------------------------------------
@@ -95,11 +96,12 @@ a{color:var(--accent)}
   position:sticky; top:0; height:100dvh; overflow-y:auto; overscroll-behavior:contain;
   padding:20px 14px 24px;
 }
-.brand{padding:0 8px 4px; display:flex; align-items:flex-start; gap:10px}
-.brand-mark{
-  width:30px;height:30px;border-radius:50%;flex:none;margin-top:2px;
-  background:radial-gradient(circle at 32% 30%, var(--gold), var(--accent) 72%);
+.brand{
+  padding:6px 8px; display:flex; align-items:center; gap:11px; width:100%;
+  text-align:left; border-radius:10px;
 }
+.brand:hover{background:var(--surface-2)}
+.brand-logo{width:34px; height:auto; flex:none}
 .brand-title{font-family:var(--serif); font-size:19px; line-height:1.15; letter-spacing:-.01em}
 .brand-sub{font-size:11.5px; color:var(--muted); margin-top:2px}
 
@@ -210,11 +212,25 @@ textarea.input{resize:vertical; min-height:76px; line-height:1.5}
 .pill-mute{background:var(--surface-2); color:var(--muted); border-color:var(--line)}
 .dot{width:7px;height:7px;border-radius:50%;flex:none;background:currentColor}
 
-.bar{height:6px; border-radius:999px; background:var(--sunk); overflow:hidden}
+.bar{display:block; height:6px; border-radius:999px; background:var(--sunk); overflow:hidden}
 .bar > i{display:block; height:100%; border-radius:999px; background:var(--accent); transition:width .35s ease}
 .bar.gold > i{background:var(--gold)}
 .bar.ok > i{background:var(--ok)}
 
+.splitbar{display:flex; height:9px; border-radius:999px; background:var(--sunk); overflow:hidden}
+.splitbar > i{display:block; height:100%; transition:width .35s ease}
+.splitbar > i.paid{background:var(--ok)}
+.splitbar > i.owing{background:var(--gold)}
+.splitkey{display:flex; gap:14px; flex-wrap:wrap; margin-top:7px; font-size:11.5px; color:var(--muted)}
+.splitkey span{display:inline-flex; align-items:center; gap:6px; font-variant-numeric:tabular-nums}
+.splitkey i{width:9px; height:9px; border-radius:3px; flex:none}
+.splitkey i.paid{background:var(--ok)}
+.splitkey i.owing{background:var(--gold)}
+.balbar{
+  display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding:10px 12px;
+  border:1px solid var(--line); border-radius:var(--r); background:var(--surface-2);
+  font-size:12.5px; color:var(--muted); margin-top:-4px;
+}
 .empty{padding:44px 20px; text-align:center; color:var(--muted); font-size:13.5px}
 .empty h4{font-family:var(--serif); font-size:17px; color:var(--ink); margin-bottom:6px}
 
@@ -237,6 +253,27 @@ textarea.input{resize:vertical; min-height:76px; line-height:1.5}
   padding:26px 28px; display:flex; align-items:center; justify-content:center; gap:22px;
   background:linear-gradient(150deg,var(--accent-wash),var(--surface-2)); border-left:1px solid var(--line);
 }
+.hero-media{display:flex; flex-direction:column; min-width:0}
+.hero-photo{position:relative; flex:1; min-height:250px}
+.hero-photo img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover}
+.hero-photo-actions{
+  position:absolute; top:10px; right:10px; display:flex; gap:6px;
+  opacity:0; transition:opacity .15s;
+}
+.hero-photo:hover .hero-photo-actions, .hero-photo:focus-within .hero-photo-actions{opacity:1}
+.hero-upload{
+  flex:1; margin:14px 14px 0; min-height:220px; border:1.5px dashed var(--line-2);
+  border-radius:var(--r); display:flex; flex-direction:column; align-items:center;
+  justify-content:center; gap:9px; padding:26px; color:var(--muted); text-align:center;
+}
+.hero-upload:hover{border-color:var(--accent); background:var(--accent-wash)}
+.hero-upload-t{font-family:var(--serif); font-size:18px; color:var(--ink)}
+.hero-upload-s{font-size:12.5px; max-width:300px}
+.hero-caption{
+  display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:10px 16px;
+  font-size:12.5px; color:var(--muted);
+}
+.hero-photo + .hero-caption{border-top:1px solid var(--line)}
 .ring{position:relative; width:132px; height:132px; flex:none}
 .ring svg{transform:rotate(-90deg); width:100%; height:100%}
 .ring-t{
@@ -250,7 +287,9 @@ textarea.input{resize:vertical; min-height:76px; line-height:1.5}
   background:var(--surface); border:1px solid var(--line); border-radius:var(--r-lg);
   padding:16px 16px 14px; box-shadow:var(--shadow); display:flex; flex-direction:column; gap:9px;
   aspect-ratio:1/.78; justify-content:space-between; min-height:132px;
+  text-align:left; font-size:inherit; transition:border-color .15s, transform .15s;
 }
+button.box:hover{border-color:var(--accent); transform:translateY(-1px)}
 .box-h{display:flex; align-items:center; gap:7px; color:var(--muted)}
 .box-h .ic{width:15px;height:15px}
 .box-h span{font-size:11.5px; font-weight:600; letter-spacing:.02em}
@@ -270,10 +309,16 @@ textarea.input{resize:vertical; min-height:76px; line-height:1.5}
   background:var(--accent-wash); color:var(--accent-ink);
 }
 .evicon .ic{width:19px;height:19px}
-.evbody{flex:1; min-width:0}
-.evname{font-size:14px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
-.evmeta{font-size:11.5px; color:var(--muted); margin:2px 0 7px; font-variant-numeric:tabular-nums}
-.evpct{font-family:var(--serif); font-size:20px; font-variant-numeric:tabular-nums; flex:none; color:var(--accent-ink)}
+.evbody{flex:1; min-width:0; display:flex; flex-direction:column; gap:4px}
+.evname{
+  font-size:14px; font-weight:600; line-height:1.25; overflow:hidden;
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical;
+}
+.evmeta{font-size:11.5px; color:var(--muted); font-variant-numeric:tabular-nums}
+.evpct{
+  font-family:var(--serif); font-size:20px; font-variant-numeric:tabular-nums;
+  flex:none; color:var(--accent-ink); align-self:center; margin-left:auto;
+}
 
 .upnext{list-style:none; margin:0; padding:0}
 .upnext li{display:flex; align-items:center; gap:12px; padding:11px 18px; border-bottom:1px solid var(--line)}
@@ -295,8 +340,8 @@ textarea.input{resize:vertical; min-height:76px; line-height:1.5}
 .chip[aria-pressed="true"]{background:var(--accent); border-color:var(--accent); color:#fff}
 .chip[aria-pressed="true"] .ic{color:#fff}
 
-.quickadd{display:flex; gap:8px; margin-bottom:16px}
-.quickadd .input{flex:1}
+.quickadd{display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap}
+.quickadd input[name="title"]{flex:1; min-width:180px}
 
 /* ---------------------------------------------------------------------------
    Board
@@ -447,6 +492,63 @@ td.right{text-align:right; font-variant-numeric:tabular-nums}
   font-size:13px; box-shadow:var(--shadow-lg); animation:pop .18s ease;
 }
 
+.filelist{display:flex; flex-direction:column; gap:6px}
+.filerow{
+  display:flex; align-items:center; gap:9px; padding:7px 10px;
+  border:1px solid var(--line); border-radius:var(--r); background:var(--surface-2);
+}
+.filerow .ic{color:var(--faint); flex:none}
+.filename{
+  flex:1; min-width:0; text-align:left; font-size:13.5px; color:var(--ink);
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.filename:hover{color:var(--accent)}
+.filesize{font-size:11.5px; color:var(--faint); flex:none}
+.lightbox{
+  position:fixed; inset:0; z-index:120; background:rgba(16,10,15,.88);
+  display:flex; align-items:center; justify-content:center; cursor:zoom-out;
+}
+.lightbox img{max-width:94%; max-height:94%; object-fit:contain; border-radius:10px}
+
+/* Photo editor */
+.peditor{
+  position:fixed; inset:0; z-index:110; background:rgba(16,10,15,.72);
+  backdrop-filter:blur(4px); display:flex; align-items:center; justify-content:center; padding:16px;
+}
+.peditor-card{
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--r-lg);
+  box-shadow:var(--shadow-lg); padding:16px; display:flex; flex-direction:column; gap:12px;
+  max-width:calc(100vw - 32px); max-height:calc(100dvh - 32px); overflow-y:auto;
+}
+.peditor-card h3{font-family:var(--serif); font-size:17px}
+.peditor canvas{
+  border-radius:10px; cursor:grab; touch-action:none; max-width:100%;
+  background:var(--sunk); align-self:center;
+}
+.peditor canvas:active{cursor:grabbing}
+.peditor-row{display:flex; gap:6px; align-items:center; flex-wrap:wrap}
+.peditor-row .eyebrow{margin-right:4px}
+.peditor input[type="range"]{flex:1; min-width:120px; accent-color:var(--accent)}
+
+/* ---------------------------------------------------------------------------
+   Sign-in screen
+--------------------------------------------------------------------------- */
+#auth{
+  position:fixed; inset:0; z-index:100; display:flex; align-items:center;
+  justify-content:center; background:var(--paper); padding:20px;
+}
+.auth-card{
+  width:min(400px,100%); background:var(--surface); border:1px solid var(--line);
+  border-radius:var(--r-lg); box-shadow:var(--shadow-lg); padding:30px 28px;
+  display:flex; flex-direction:column; gap:14px; text-align:center;
+}
+.auth-card .brand-mark{margin:0 auto; width:40px; height:40px}
+.auth-title{font-family:var(--serif); font-size:24px; letter-spacing:-.01em}
+.auth-sub{font-size:13.5px; color:var(--muted); text-wrap:balance}
+.auth-msg{font-size:13px; border-radius:var(--r); padding:10px 12px}
+.auth-msg.ok{background:var(--ok-wash); color:var(--ok)}
+.auth-msg.err{background:var(--bad-wash); color:var(--bad)}
+
 /* ---------------------------------------------------------------------------
    Responsive
 --------------------------------------------------------------------------- */
@@ -528,6 +630,9 @@ td.right{text-align:right; font-variant-numeric:tabular-nums}
   <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 6.5h16M9.5 6.5v-2h5v2M6.5 6.5 7.5 20h9l1-13.5M10.5 10v6M13.5 10v6"/></symbol>
   <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-clip" viewBox="0 0 24 24"><path d="M20.2 11.6l-8 8a5 5 0 0 1-7.1-7.1l8.6-8.6a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.65 1.65 0 0 1-2.3-2.3l7.8-7.8"/></symbol>
+  <symbol id="i-crop" viewBox="0 0 24 24"><path d="M6.5 1.5v14a2 2 0 0 0 2 2h14"/><path d="M1.5 6.5h14a2 2 0 0 1 2 2v14"/></symbol>
+  <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M20.5 11a8.5 8.5 0 1 0-2.1 6.6"/><path d="M20.9 4.6v6.6h-6.6"/></symbol>
   <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.6v2.6M12 18.8v2.6M21.4 12h-2.6M5.2 12H2.6M18.6 5.4l-1.8 1.8M7.2 16.8l-1.8 1.8M18.6 18.6l-1.8-1.8M7.2 7.2 5.4 5.4"/></symbol>
   <symbol id="i-up" viewBox="0 0 24 24"><path d="m6 14 6-6 6 6"/></symbol>
   <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 10 6 6 6-6"/></symbol>
@@ -544,6 +649,7 @@ td.right{text-align:right; font-variant-numeric:tabular-nums}
 
 <script>
 "use strict";
+const LOGO = "data:image/png;base64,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";
 /* ===========================================================================
    1. CONFIG — paste your Supabase project details here to go live & shared.
       Leave blank and the page runs on this browser's local storage instead.
@@ -571,6 +677,20 @@ const ICON_NAMES = ["sparkle","rings","flower","music","glass","gift","plane","s
 const DOW = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
 const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
 
+/* Starter event sets. Pick one in Manage events, or rename/add your own —
+   nothing here is fixed, these are just a faster starting point. */
+const TEMPLATES = {
+  hindu: {name:"Hindu", events:[
+    ["Mehendi","flower"], ["Sangeet","music"], ["Haldi","sparkle"],
+    ["Shaadi","rings"], ["Reception","glass"]]},
+  christian: {name:"Christian", events:[
+    ["Engagement Party","heart"], ["Bridal Shower","gift"],
+    ["Wedding","rings"], ["Reception","glass"]]},
+  muslim: {name:"Muslim", events:[
+    ["Engagement","heart"], ["Mayoon","flower"],
+    ["Nikkah","rings"], ["Reception","glass"]]},
+};
+
 const SEED_EVENTS = [
   {slug:"journey-there",   name:"Journey There",     icon:"plane",    event_date:"2027-01-29", sort_order:10},
   {slug:"sangeet-mehendi", name:"Sangeet & Mehendi", icon:"music",    event_date:"2027-01-29", sort_order:20},
@@ -582,9 +702,8 @@ const SEED_EVENTS = [
   {slug:"decor",           name:"Decor",             icon:"sparkle",  event_date:null,         sort_order:80},
 ];
 const SEED_SECTIONS = [
-  {slug:"tasks",    name:"Tasks",      icon:"check",     kind:"task",     sort_order:10},
+  {slug:"tasks",    name:"To-do List", icon:"check",     kind:"task",     sort_order:10},
   {slug:"bookings", name:"Bookings",   icon:"calendar",  kind:"booking",  sort_order:20},
-  {slug:"todo",     name:"To-do List", icon:"list",      kind:"task",     sort_order:30},
   {slug:"shopping", name:"Shopping",   icon:"cart",      kind:"shopping", sort_order:40},
   {slug:"budget",   name:"Budget",     icon:"wallet",    kind:"budget",   sort_order:50},
   {slug:"vendors",  name:"Vendors",    icon:"briefcase", kind:"vendor",   sort_order:60},
@@ -603,17 +722,17 @@ const SEED_ITEMS = [
   {section:"tasks", title:"Arrange airport pickups", event:"journey-there", status:"todo", due_date:"2027-01-15", assignee:"Sitar"},
   {section:"tasks", title:"Book honeymoon flights", status:"todo", priority:"low", due_date:"2026-10-01"},
   {section:"tasks", title:"Shortlist reception playlist", event:"reception", status:"todo", priority:"low"},
-  {section:"bookings", title:"Venue — Lakeview Palace", event:"shaadi", status:"confirmed", priority:"high", cost:400000},
-  {section:"bookings", title:"Photographer — Golden Hour Studios", status:"confirmed", priority:"high", cost:150000},
+  {section:"bookings", title:"Venue — Lakeview Palace", event:"shaadi", status:"confirmed", priority:"high", cost:400000, paid:100000},
+  {section:"bookings", title:"Photographer — Golden Hour Studios", status:"confirmed", priority:"high", cost:150000, paid:50000},
   {section:"bookings", title:"DJ for the Sangeet", event:"sangeet-mehendi", status:"held", cost:40000},
   {section:"bookings", title:"Mehendi artist", event:"sangeet-mehendi", status:"enquiry", cost:15000, due_date:"2026-09-05"},
   {section:"bookings", title:"Caterer — tasting booked", status:"enquiry", priority:"high", due_date:"2026-08-15", assignee:"Sitar"},
-  {section:"shopping", title:"Siri's bridal lehenga", event:"shaadi", status:"bought", priority:"high", cost:80000, assignee:"Siri"},
+  {section:"shopping", title:"Siri's bridal lehenga", event:"shaadi", status:"bought", priority:"high", cost:80000, paid:80000, assignee:"Siri"},
   {section:"shopping", title:"Sitar's sherwani", event:"shaadi", status:"ordered", cost:45000},
-  {section:"shopping", title:"Haldi outfits", event:"haldi", status:"bought", priority:"low", cost:8000},
+  {section:"shopping", title:"Haldi outfits", event:"haldi", status:"bought", priority:"low", cost:8000, paid:8000},
   {section:"shopping", title:"Jewellery set", event:"shaadi", status:"tobuy", priority:"high", cost:120000, due_date:"2026-11-01"},
   {section:"shopping", title:"Wedding favours", event:"gifts", status:"tobuy", cost:20000},
-  {section:"vendors", title:"Decor — Petal & Light", event:"decor", status:"booked", priority:"high", cost:250000},
+  {section:"vendors", title:"Decor — Petal & Light", event:"decor", status:"booked", priority:"high", cost:250000, paid:75000},
   {section:"vendors", title:"Florist for the mandap", event:"decor", status:"contacted", due_date:"2026-09-01"},
   {section:"guests", title:"Sharma family", status:"rsvp", priority:"low", qty:4},
   {section:"guests", title:"Masi & family", status:"rsvp", priority:"low", qty:3},
@@ -631,7 +750,7 @@ const SEED_SETTINGS = {"plan_title": "Kalya", "couple_names": "Siri & Sitar", "w
 /* ===========================================================================
    3. State
    =========================================================================== */
-let S = {settings:null, events:[], sections:[], items:[]};
+let S = {settings:null, events:[], sections:[], items:[], files:[]};
 const UI = {
   route:  load("wp.route",  {type:"dashboard"}),
   views:  load("wp.views",  {}),          // per-section: board | list | table
@@ -655,7 +774,7 @@ const uid  = () => (crypto.randomUUID ? crypto.randomUUID()
                  : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{
                      const r=Math.random()*16|0; return (c==="x"?r:(r&0x3|0x8)).toString(16);}));
 const esc  = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const icon = (n,cls="ic") => `<svg class="${cls}" aria-hidden="true"><use href="#i-${ICON_NAMES.includes(n)||["board","table","search","plus","x","trash","menu","gear","up","down","left","right","grid","info","moon","download","upload","suitcase","rings","sparkle","flower","music","glass","gift","plane"].includes(n)?n:"sparkle"}"></use></svg>`;
+const icon = (n,cls="ic") => `<svg class="${cls}" aria-hidden="true"><use href="#i-${ICON_NAMES.includes(n)||["board","table","search","plus","x","trash","menu","gear","up","down","left","right","grid","info","moon","download","upload","clip","crop","rotate","suitcase","rings","sparkle","flower","music","glass","gift","plane"].includes(n)?n:"sparkle"}"></use></svg>`;
 const $   = s => document.querySelector(s);
 
 const today0 = () => { const d=new Date(); d.setHours(0,0,0,0); return d; };
@@ -671,6 +790,16 @@ function money(n){
   return c + new Intl.NumberFormat(loc,{maximumFractionDigits:0}).format(Math.round(Number(n)||0));
 }
 const lineTotal = it => (Number(it.cost)||0) * Math.max(1, Number(it.qty)||1);
+/* cost = the full quote; paid = what's actually gone out of the account so far. */
+const paidOf    = it => Number(it.paid)||0;
+const balanceOf = it => Math.max(0, lineTotal(it) - paidOf(it));
+function payState(it){
+  const t = lineTotal(it), p = paidOf(it);
+  if(!t) return null;
+  if(p <= 0)  return {k:"unpaid", label:"Unpaid",   cls:"pill-mute"};
+  if(p >= t)  return {k:"paid",   label:"Paid",     cls:"pill-ok"};
+  return {k:"part", label:"Deposit paid", cls:"pill-warn"};
+}
 
 const kindOf     = sec => KINDS[sec?.kind] || KINDS.task;
 const sectionOf  = it  => S.sections.find(s=>s.id===it.section_id);
@@ -716,7 +845,7 @@ const LKEY = "wp.data.v2";
 const LocalStore = {
   async init(){
     const d = load(LKEY, null);
-    if(d && d.settings){ S = d; }
+    if(d && d.settings){ S = d; S.files = S.files || []; }
     else {
       S.settings = {id:1, ...SEED_SETTINGS, planning_started:isoD(today0())};
       S.events   = SEED_EVENTS.map(e=>({id:uid(), event_date:null, ...e}));
@@ -726,7 +855,7 @@ const LocalStore = {
       S.items = SEED_ITEMS.map((it,n)=>({
         id:uid(), section_id:secId[it.section], event_id: it.event ? evId[it.event] : null,
         title:it.title, detail:it.detail||null, status:it.status||"todo",
-        priority:it.priority||"medium", cost:it.cost||0, qty:it.qty||1,
+        priority:it.priority||"medium", cost:it.cost||0, paid:it.paid||0, qty:it.qty||1,
         due_date:it.due_date||null, assignee:it.assignee||null,
         sort_order:(n+1)*10, created_at:new Date().toISOString(),
       }));
@@ -738,38 +867,72 @@ const LocalStore = {
   async update(t,id,patch){ const r=S[t].find(x=>x.id===id); if(r) Object.assign(r,patch); this.flush(); },
   async remove(t,id){ S[t]=S[t].filter(x=>x.id!==id); this.flush(); },
   async saveSettings(patch){ Object.assign(S.settings,patch); this.flush(); },
+  async getFileData(id){ const f=S.files.find(x=>x.id===id); return f ? f.data : null; },
 };
 
 const SupaStore = {
-  sb:null,
+  sb:null, session:null,
   async init(){
     const {createClient} = await import("https://esm.sh/@supabase/supabase-js@2.45.4");
     this.sb = createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY,
               {realtime:{params:{eventsPerSecond:5}}});
+    const {data:{session}} = await this.sb.auth.getSession();
+    this.session = session;
+    this.sb.auth.onAuthStateChange((event, s)=>{
+      this.session = s;
+      try{ this.sb.realtime.setAuth(s ? s.access_token : null); }catch(_){}
+      if(event==="SIGNED_IN" && !UI.ready){
+        this.start().catch(err=>{ console.error(err); renderLogin({kind:"err",
+          text:"Signed in, but the plan couldn't load. Refresh to try again."}); });
+      }
+      if(event==="SIGNED_OUT") location.reload();
+    });
+    if(!session){ renderLogin(); return false; }   // wait on the login screen
+    await this.start();
+  },
+  async start(){
     await this.fetchAll();
-    for(const t of ["wp_settings","wp_events","wp_sections","wp_items"]){
+    for(const t of ["wp_settings","wp_events","wp_sections","wp_items","wp_files"]){
       this.sb.channel("rt-"+t)
         .on("postgres_changes",{event:"*",schema:"public",table:t},()=>this.refetch())
         .subscribe();
     }
+    const a=document.getElementById("auth"); if(a) a.remove();
+    UI.ready = true;
+    render();
+  },
+  async sendLink(email){
+    // shouldCreateUser:false = only emails already added in Supabase can get in.
+    const {error} = await this.sb.auth.signInWithOtp({email,
+      options:{shouldCreateUser:false, emailRedirectTo:location.origin+location.pathname}});
+    return error;
   },
   async fetchAll(){
-    const [st,ev,se,it] = await Promise.all([
+    const [st,ev,se,it,fi] = await Promise.all([
       this.sb.from("wp_settings").select("*").eq("id",1).maybeSingle(),
       this.sb.from("wp_events").select("*").order("sort_order"),
       this.sb.from("wp_sections").select("*").order("sort_order"),
       this.sb.from("wp_items").select("*").order("sort_order"),
+      // metadata only — file bodies are fetched one at a time on open
+      this.sb.from("wp_files").select("id,item_id,name,mime,size,created_at").order("created_at"),
     ]);
-    const err = st.error||ev.error||se.error||it.error;
+    const err = st.error||ev.error||se.error||it.error||fi.error;
     if(err) throw err;
     S.settings = st.data || {id:1, ...SEED_SETTINGS, planning_started:isoD(today0())};
-    S.events = ev.data||[]; S.sections = se.data||[]; S.items = it.data||[];
+    S.events = ev.data||[]; S.sections = se.data||[]; S.items = it.data||[]; S.files = fi.data||[];
   },
   refetch(){
     clearTimeout(this._t);
     this._t = setTimeout(async()=>{ try{ await this.fetchAll(); render(); }catch(e){ console.error(e); } }, 160);
   },
-  table(t){ return {events:"wp_events", sections:"wp_sections", items:"wp_items"}[t]; },
+  table(t){ return {events:"wp_events", sections:"wp_sections", items:"wp_items", files:"wp_files"}[t]; },
+  async getFileData(id){
+    const local = S.files.find(x=>x.id===id);
+    if(local && local.data) return local.data;
+    const {data,error} = await this.sb.from("wp_files").select("data").eq("id",id).maybeSingle();
+    if(error){ console.error(error); return null; }
+    return data ? data.data : null;
+  },
   async insert(t,row){ const {error}=await this.sb.from(this.table(t)).insert(row); if(error) fail(error); },
   async update(t,id,patch){ const {error}=await this.sb.from(this.table(t)).update(patch).eq("id",id); if(error) fail(error); },
   async remove(t,id){ const {error}=await this.sb.from(this.table(t)).delete().eq("id",id); if(error) fail(error); },
@@ -778,6 +941,25 @@ const SupaStore = {
   },
 };
 function fail(e){ console.error(e); toast("Could not save — check your connection"); }
+
+/* Sign-in screen for the live (Supabase) mode. msg: {kind:"ok"|"err", text} */
+function renderLogin(msg){
+  let el = document.getElementById("auth");
+  if(!el){ el = document.createElement("div"); el.id = "auth"; document.body.appendChild(el); }
+  el.innerHTML = `
+    <form class="auth-card" data-act="send-link">
+      <img src="${LOGO}" alt="" style="width:56px;height:auto;margin:0 auto">
+      <h1 class="auth-title">Kalya</h1>
+      <p class="auth-sub">This plan is private. Enter your email and we'll
+        send you a sign-in link — no password to remember.</p>
+      ${msg?`<div class="auth-msg ${msg.kind}">${esc(msg.text)}</div>`:""}
+      <input class="input" type="email" name="email" placeholder="you@example.com"
+        autocomplete="email" required style="text-align:center">
+      <button class="btn btn-primary" type="submit" style="justify-content:center">
+        Email me a sign-in link</button>
+    </form>`;
+  el.querySelector('[name="email"]').focus();
+}
 
 const DB = LIVE ? SupaStore : LocalStore;
 
@@ -822,16 +1004,13 @@ function renderSidebar(){
   }).join("");
 
   $("#sidebar").innerHTML = `
-    <div class="brand">
-      <div class="brand-mark"></div>
-      <div>
-        <div class="brand-title">${esc(S.settings.plan_title||"Our Wedding")}</div>
-        ${S.settings.couple_names?`<div class="brand-sub">${esc(S.settings.couple_names)}</div>`:""}
-      </div>
-    </div>
-
-    <button class="navitem" aria-current="${UI.route.type==="dashboard"}" data-act="go-dash">
-      ${icon("grid")}<span class="navitem-name">Dashboard</span></button>
+    <button class="brand" data-act="go-dash" title="Overview">
+      <img class="brand-logo" src="${LOGO}" alt="">
+      <span>
+        <span class="brand-title" style="display:block">${esc(S.settings.plan_title||"Our Wedding")}</span>
+        ${S.settings.couple_names?`<span class="brand-sub" style="display:block">${esc(S.settings.couple_names)}</span>`:""}
+      </span>
+    </button>
 
     <div class="count">${countdown}</div>
 
@@ -850,6 +1029,8 @@ function renderSidebar(){
     <div class="sidefoot">
       <button class="linkish" data-act="settings">${icon("gear")}Settings</button>
       <button class="linkish" data-act="theme">${icon("moon")}Theme</button>
+      ${LIVE && DB.session ? `<button class="linkish" data-act="signout"
+        title="Signed in as ${esc(DB.session.user?.email||"")}">${icon("x")}Sign out</button>` : ""}
     </div>`;
 }
 
@@ -857,16 +1038,17 @@ function renderSidebar(){
    7. Topbar
    =========================================================================== */
 function currentTitle(){
-  if(UI.route.type==="event"){ const e=S.events.find(x=>x.id===UI.route.id); return e?[e.icon,e.name]:["grid","Dashboard"]; }
-  if(UI.route.type==="section"){ const s=S.sections.find(x=>x.id===UI.route.id); return s?[s.icon,s.name]:["grid","Dashboard"]; }
-  return ["grid","Dashboard"];
+  if(UI.route.type==="event"){ const e=S.events.find(x=>x.id===UI.route.id); return e?[e.icon,e.name]:["grid","Overview"]; }
+  if(UI.route.type==="section"){ const s=S.sections.find(x=>x.id===UI.route.id); return s?[s.icon,s.name]:["grid","Overview"]; }
+  return ["grid","Overview"];
 }
 function viewFor(id){ return UI.views[id] || "board"; }
 
 function renderTopbar(){
   const [ic,name] = currentTitle();
   const sec = UI.route.type==="section" ? S.sections.find(x=>x.id===UI.route.id) : null;
-  const showViews = UI.route.type==="event" || (sec && sec.kind!=="calendar");
+  const showViews = UI.route.type==="event" ||
+                    (sec && sec.kind!=="calendar" && sec.kind!=="budget");
   const key = UI.route.type==="event" ? "ev:"+UI.route.id : (sec?sec.id:"");
   const v = viewFor(key);
   const tabs = [["board","Board","board"],["list","List","list"],["table","Table","table"]].map(([k,l,i])=>
@@ -885,16 +1067,25 @@ function renderTopbar(){
 /* ===========================================================================
    8. Dashboard
    =========================================================================== */
-function statFor(kind){
-  const ids = S.sections.filter(s=>s.kind===kind).map(s=>s.id);
+function statFor(kinds){
+  const ids = S.sections.filter(s=>kinds.includes(s.kind)).map(s=>s.id);
   return progress(S.items.filter(i=>ids.includes(i.section_id)));
+}
+/* The tab a stat box opens: the busiest section of its kinds, so "Bookings
+   confirmed" lands on Vendors when that's where the bookings actually are. */
+function sectionForKinds(kinds){
+  const secs = S.sections.filter(s=>kinds.includes(s.kind));
+  if(!secs.length) return null;
+  const count = s => S.items.filter(i=>i.section_id===s.id).length;
+  return secs.reduce((a,b)=>count(b)>count(a)?b:a, secs[0]);
 }
 function budgetNumbers(){
   const all = realItems();
   const planned = all.reduce((n,i)=>n+lineTotal(i),0);
-  const spent   = all.filter(isDone).reduce((n,i)=>n+lineTotal(i),0);
+  const spent   = all.reduce((n,i)=>n+Math.min(paidOf(i), lineTotal(i)),0);
+  const owing   = all.reduce((n,i)=>n+balanceOf(i),0);
   const target  = Number(S.settings.budget_total)||0;
-  return {planned, spent, target, cap: target||planned};
+  return {planned, spent, owing, target, cap: target||planned};
 }
 function ring(pct,label,sub){
   const r=54, c=2*Math.PI*r;
@@ -910,26 +1101,29 @@ function ring(pct,label,sub){
 
 function renderDashboard(){
   const d = daysToGo(), all = progress(realItems()), b = budgetNumbers();
-  const t = statFor("task"), bk = statFor("booking"), sh = statFor("shopping");
+  const t = statFor(["task"]), bk = statFor(["booking","vendor"]), sh = statFor(["shopping"]);
 
   const boxes = [
-    {i:"check",   l:"Tasks done",         n:t.done,  of:t.total,  f:`${t.pct}% complete`},
-    {i:"calendar",l:"Bookings confirmed", n:bk.done, of:bk.total, f:bk.total?`${bk.total-bk.done} still open`:"Nothing booked yet"},
-    {i:"cart",    l:"Shopping bought",    n:sh.done, of:sh.total, f:sh.total?`${sh.total-sh.done} left to buy`:"Nothing on the list"},
-  ].map(x=>`<div class="box">
+    {i:"check",   k:"task",           l:"To-dos done",        n:t.done,  of:t.total,  f:`${t.pct}% complete`},
+    {i:"calendar",k:"booking,vendor", l:"Bookings confirmed", n:bk.done, of:bk.total, f:bk.total?`${bk.total-bk.done} still open`:"Nothing booked yet"},
+    {i:"cart",    k:"shopping",       l:"Shopping bought",    n:sh.done, of:sh.total, f:sh.total?`${sh.total-sh.done} left to buy`:"Nothing on the list"},
+  ].map(x=>`<button class="box" data-act="go-kind" data-kinds="${x.k}">
       <div class="box-h">${icon(x.i)}<span>${x.l}</span></div>
       <div class="box-n num">${x.n}<small> of ${x.of}</small></div>
       <div class="box-f">${esc(x.f)}</div>
-    </div>`).join("");
+    </button>`).join("");
 
-  const budgetBox = `<div class="box">
-      <div class="box-h">${icon("wallet")}<span>Budget used</span></div>
-      <div class="box-n num" style="font-size:26px">${esc(money(b.spent))}<small> of ${esc(money(b.cap))}</small></div>
+  const budgetBox = `<button class="box" data-act="go-kind" data-kinds="budget">
+      <div class="box-h">${icon("wallet")}<span>Paid so far</span></div>
+      <div class="box-n num" style="font-size:26px">${esc(money(b.spent))}<small> of ${esc(money(b.planned))}</small></div>
       <div>
-        <div class="bar gold"><i style="width:${b.cap?Math.min(100,Math.round(b.spent/b.cap*100)):0}%"></i></div>
-        <div class="box-f" style="margin-top:6px">${b.target?`${esc(money(Math.max(0,b.target-b.spent)))} left`:`${esc(money(b.planned))} planned in total`}</div>
+        <div class="splitbar">
+          <i class="paid" style="width:${b.planned?Math.round(b.spent/b.planned*100):0}%"></i>
+          <i class="owing" style="width:${b.planned?Math.round(b.owing/b.planned*100):0}%"></i>
+        </div>
+        <div class="box-f" style="margin-top:6px">${b.owing?`${esc(money(b.owing))} still to pay`:"Everything settled"}</div>
       </div>
-    </div>`;
+    </button>`;
 
   const evbtns = S.events.map(ev=>{
     const p = eventProgress(ev);
@@ -965,17 +1159,30 @@ function renderDashboard(){
   $("#view").innerHTML = `${banner}
     <div class="stack">
       <section class="hero">
-        <div class="hero-l">
-          <div class="hero-date">${esc(new Date().toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long",year:"numeric"}))}</div>
-          ${d===null
-            ? `<div class="hero-n">Set a date</div><div class="hero-sub">Add your wedding date to start the countdown.</div>
-               <div class="hero-meta"><button class="btn btn-primary btn-sm" data-act="settings">${icon("gear")}Open settings</button></div>`
-            : `<div class="hero-n num">${Math.abs(d)}</div>
-               <div class="hero-sub">${d>0?"days until the Shaadi":d===0?"The day is here":"days since the wedding"}</div>
-               <div class="hero-meta">
-                 <span class="pill pill-mute">${icon("clock")}Planning for ${daysPlanning()} days</span>
+        <div class="hero-media">
+          ${S.settings.couple_photo
+            ? `<div class="hero-photo">
+                 <img src="${S.settings.couple_photo}" alt="${esc(S.settings.couple_names||"The couple")}">
+                 <div class="hero-photo-actions">
+                   <button class="btn btn-sm" data-act="photo-edit">${icon("crop")}Adjust</button>
+                   <button class="btn btn-sm" data-act="photo-add">${icon("camera")}Change</button>
+                   <button class="btn btn-sm" data-act="photo-remove" aria-label="Remove photo">${icon("trash")}</button>
+                 </div>
+               </div>`
+            : `<button class="hero-upload" data-act="photo-add">
+                 <img src="${LOGO}" alt="" style="width:46px;height:auto">
+                 <span class="hero-upload-t">Add a photo of you two</span>
+                 <span class="hero-upload-s">It lives here on the dashboard for everyone planning with you.</span>
+               </button>`}
+          <div class="hero-caption">
+            <span>${esc(new Date().toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long",year:"numeric"}))}</span>
+            <span class="topspace"></span>
+            ${d===null
+              ? `<button class="btn btn-primary btn-sm" data-act="settings">${icon("gear")}Set the wedding date</button>`
+              : `<span class="pill pill-mute num">${d>0?`${d} days to go`:d===0?"The day is here!":`${-d} days ago`}</span>
                  <span class="pill pill-mute">${esc(fmtD(S.settings.wedding_date))}</span>
-               </div>`}
+                 <span class="pill pill-mute">${icon("clock")}Planning for ${daysPlanning()} days</span>`}
+          </div>
         </div>
         <div class="hero-r">${ring(all.pct,"planned",`<b>${all.done}</b> of <b>${all.total}</b> things across ${S.events.length} events are done.`)}</div>
       </section>
@@ -1008,6 +1215,8 @@ function sortItems(list){
   const {key,dir} = UI.sort;
   const val = i => {
     if(key==="cost") return lineTotal(i);
+    if(key==="paid") return paidOf(i);
+    if(key==="balance") return balanceOf(i);
     if(key==="priority") return ["high","medium","low"].indexOf(i.priority);
     if(key==="event") return (eventOf(i)?.name||"~");
     if(key==="section") return (sectionOf(i)?.name||"~");
@@ -1025,12 +1234,14 @@ function itemCard(i){
   const st = dueState(i), ev = eventOf(i), tm = tMinus(i), k = kindOf(sectionOf(i));
   return `<div class="mcard" draggable="true" data-id="${i.id}" data-act="open" tabindex="0" role="button">
     <div class="mcard-t">${esc(i.title)}</div>
-    ${(ev||st||(tm!==null&&tm>0)) ? `<div class="mcard-m">
+    ${(ev||st||(tm!==null&&tm>0)||payState(i)) ? `<div class="mcard-m">
       ${ev?`<span class="evtag">${icon(ev.icon)}${esc(ev.name)}</span>`:""}
+      ${(p=>p&&p.k!=="unpaid"?`<span class="pill ${p.cls}">${p.label}</span>`:"")(payState(i))}
       ${tm!==null&&tm>0?`<span class="pill pill-mute num">T−${tm}</span>`:""}
       ${st?`<span class="pill ${st.cls}">${esc(st.text)}</span>`:""}
     </div>`:""}
-    <div class="mcard-f">${prioPill(i.priority)}
+    <div class="mcard-f"><span style="display:inline-flex;gap:9px;align-items:center">${prioPill(i.priority)}
+        ${(n=>n?`<span class="evtag">${icon("clip")}${n}</span>`:"")(S.files.filter(f=>f.item_id===i.id).length)}</span>
       ${k.money && lineTotal(i) ? `<span class="cost">${esc(money(lineTotal(i)))}</span>`
         : k.qty && i.qty>1 ? `<span class="cost">${i.qty} people</span>` : ""}</div>
   </div>`;
@@ -1060,6 +1271,7 @@ function listView(list, sec){
           aria-label="Mark ${done?"not done":"done"}">${icon("check")}</button>
         <button class="lrow-t ${done?"done":""}" data-act="open" data-id="${i.id}" style="background:none;border:0;text-align:left">${esc(i.title)}</button>
         <span class="lrow-m">
+          ${(n=>n?`<span class="evtag">${icon("clip")}${n}</span>`:"")(S.files.filter(f=>f.item_id===i.id).length)}
           ${ev?`<span class="evtag">${icon(ev.icon)}${esc(ev.name)}</span>`:""}
           ${prioPill(i.priority)}
           ${tm!==null&&tm>0?`<span class="pill pill-mute num">T−${tm}</span>`:""}
@@ -1072,8 +1284,11 @@ function listView(list, sec){
 }
 function tableView(list, sec){
   const k = kindOf(sec), showSec = !sec;
+  const showMoney = k.money||showSec;
   const cols = [["title","Item"], showSec?["section","Tab"]:null, ["event","Event"], ["status","Status"],
-                ["priority","Priority"], ["due_date","Due"], k.money||showSec?["cost","Cost"]:null, ["assignee","Who"]].filter(Boolean);
+                ["priority","Priority"], ["due_date","Due"],
+                showMoney?["cost","Quote"]:null, showMoney?["paid","Paid"]:null,
+                showMoney?["balance","Balance"]:null, ["assignee","Who"]].filter(Boolean);
   const head = cols.map(([key,l])=>`<th class="${key==="cost"?"right":""}">
       <button data-act="sort" data-k="${key}">${l}${UI.sort.key===key?icon(UI.sort.dir>0?"up":"down"):""}</button></th>`).join("");
   const rows = sortItems(list).map(i=>{
@@ -1091,7 +1306,12 @@ function tableView(list, sec){
         ${tm!==null&&tm>0?`<span class="pill pill-mute num" style="margin-left:5px">T−${tm}</span>`:""}
         ${st&&st.cls!=="pill-mute"?`<span class="pill ${st.cls}" style="margin-left:5px">${esc(st.text)}</span>`:""}`
         :`<span style="color:var(--faint)">—</span>`}</td>
-      ${(k.money||showSec)?`<td class="right">${lineTotal(i)?esc(money(lineTotal(i))):`<span style="color:var(--faint)">—</span>`}</td>`:""}
+      ${showMoney?`<td class="right">${lineTotal(i)?esc(money(lineTotal(i))):`<span style="color:var(--faint)">—</span>`}</td>
+      <td class="right">${paidOf(i)?esc(money(paidOf(i))):`<span style="color:var(--faint)">—</span>`}</td>
+      <td class="right">${balanceOf(i)
+        ? `<b>${esc(money(balanceOf(i)))}</b>`
+        : lineTotal(i) ? `<span class="pill pill-ok">Paid</span>`
+        : `<span style="color:var(--faint)">—</span>`}</td>`:""}
       <td>${esc(i.assignee||"")||`<span style="color:var(--faint)">—</span>`}</td>
     </tr>`;
   }).join("");
@@ -1115,8 +1335,113 @@ function eventChips(){
     ${S.events.map(e=>`<button class="chip" aria-pressed="${UI.filter===e.id}" data-act="filter" data-id="${e.id}">
        ${icon(e.icon)}${esc(e.name)}</button>`).join("")}</div>`;
 }
+/* The Budget tab is a rollup of every price in the plan — vendors, shopping,
+   bookings and its own lines — not a list you have to retype into. */
+function renderBudget(sec){
+  const target = Number(S.settings.budget_total)||0;
+  let costed = realItems().filter(i=>lineTotal(i)>0).filter(matchQ);
+  if(UI.filter) costed = costed.filter(i=>i.event_id===UI.filter);
+
+  const planned = costed.reduce((n,i)=>n+lineTotal(i),0);
+  const paid    = costed.reduce((n,i)=>n+Math.min(paidOf(i), lineTotal(i)),0);
+  const owing   = costed.reduce((n,i)=>n+balanceOf(i),0);
+  const pctOf = v => planned ? Math.round(v/planned*100) : 0;
+
+  const due = costed.filter(i=>balanceOf(i)>0)
+    .sort((a,b)=>(a.due_date||"9999").localeCompare(b.due_date||"9999") || balanceOf(b)-balanceOf(a));
+
+  const rows = groups => groups.filter(g=>g.total>0).sort((a,b)=>b.total-a.total)
+    .map(g=>`<div class="lrow" style="cursor:default">
+      ${icon(g.icon)}<span class="lrow-t">${esc(g.name)}</span>
+      <span class="lrow-m" style="gap:14px">
+        <span class="col-n num" style="width:44px;text-align:right">${pctOf(g.total)}%</span>
+        <span style="width:104px;display:inline-block"><span class="bar gold"><i style="width:${pctOf(g.total)}%"></i></span></span>
+        <span class="cost num" style="width:100px;text-align:right">${esc(money(g.total))}</span>
+      </span></div>`).join("") || `<div class="empty">Nothing with a price yet.</div>`;
+
+  const byTab = S.sections.filter(s=>s.kind!=="calendar").map(s=>({
+    name:s.name, icon:s.icon,
+    total: costed.filter(i=>i.section_id===s.id).reduce((n,i)=>n+lineTotal(i),0)}));
+  const byEvent = S.events.map(e=>({
+    name:e.name, icon:e.icon,
+    total: costed.filter(i=>i.event_id===e.id).reduce((n,i)=>n+lineTotal(i),0)}))
+    .concat([{name:"Not tied to an event", icon:"sparkle",
+    total: costed.filter(i=>!i.event_id).reduce((n,i)=>n+lineTotal(i),0)}]);
+
+  const boxes = [
+    {i:"wallet", l:"Total quoted",  v:money(planned),  f:`${costed.length} item${costed.length===1?"":"s"} with a price`},
+    {i:"check",  l:"Paid so far",   v:money(paid),     f:`${pctOf(paid)}% of the total quoted`},
+    {i:"clock",  l:"Still to pay",  v:money(owing),    f:`${due.length} payment${due.length===1?"":"s"} outstanding`},
+    {i:"bolt",   l:"Budget",        v:target?money(target):"Not set",
+     f: !target ? "Set one in Settings"
+        : planned<=target ? `${money(target-planned)} unallocated`
+        : `${money(planned-target)} over budget`},
+  ].map(x=>`<div class="box">
+      <div class="box-h">${icon(x.i)}<span>${x.l}</span></div>
+      <div class="box-n num" style="font-size:26px">${esc(x.v)}</div>
+      <div class="box-f">${esc(x.f)}</div>
+    </div>`).join("");
+
+  $("#view").innerHTML = `
+    <form class="quickadd" data-act="add-item" data-section="${sec.id}">
+      <input class="input" name="title" placeholder="Add a cost that lives nowhere else…" autocomplete="off" required>
+      <input class="input num" name="cost" type="number" min="0" step="1" placeholder="${esc(S.settings.currency)}" style="width:120px" aria-label="Cost">
+      <select class="input" name="event_id" style="width:auto" aria-label="Event">
+        <option value="">No event</option>
+        ${S.events.map(e=>`<option value="${e.id}" ${UI.filter===e.id?"selected":""}>${esc(e.name)}</option>`).join("")}
+      </select>
+      <button class="btn btn-primary" type="submit">${icon("plus")}Add</button>
+    </form>
+
+    <div class="toolbar">${eventChips()}</div>
+
+    <div class="stack">
+      <div class="boxes">${boxes}</div>
+      ${planned?`<div>
+        <div class="splitbar" role="img"
+          aria-label="${esc(money(paid))} paid, ${esc(money(owing))} still to pay">
+          <i class="paid" style="width:${pctOf(paid)}%"></i>
+          <i class="owing" style="width:${pctOf(owing)}%"></i>
+        </div>
+        <div class="splitkey">
+          <span><i class="paid"></i>Paid ${esc(money(paid))}</span>
+          <span><i class="owing"></i>Still to pay ${esc(money(owing))}</span>
+          ${target?`<span class="topspace"></span><span>Budget ${esc(money(target))}</span>`:""}
+        </div></div>`:""}
+
+      ${due.length?`<section class="card"><div class="card-h"><h3>Still to pay</h3>
+        <span class="eyebrow num">${esc(money(owing))} across ${due.length}</span></div>
+        ${due.map(i=>{ const st=dueState(i), ps=payState(i), ev=eventOf(i);
+          return `<div class="lrow">
+            <button class="lrow-t" data-act="open" data-id="${i.id}" style="background:none;border:0;text-align:left">${esc(i.title)}</button>
+            <span class="lrow-m" style="gap:10px">
+              ${ev?`<span class="evtag">${icon(ev.icon)}${esc(ev.name)}</span>`:""}
+              <span class="pill ${ps.cls}">${ps.label}</span>
+              ${i.due_date?`<span class="pill ${st?st.cls:"pill-mute"}">${esc(st?st.text:fmtD(i.due_date,{day:"numeric",month:"short"}))}</span>`:""}
+              <span class="u-s num">${esc(money(paidOf(i)))} of ${esc(money(lineTotal(i)))}</span>
+              <span class="cost num" style="width:100px;text-align:right">${esc(money(balanceOf(i)))}</span>
+            </span></div>`; }).join("")}
+      </section>`:""}
+
+      <section class="card"><div class="card-h"><h3>Where the money is going</h3>
+        <span class="eyebrow">By tab</span></div>${rows(byTab)}</section>
+
+      <section class="card"><div class="card-h"><h3>Cost per event</h3>
+        <span class="eyebrow">By event</span></div>${rows(byEvent)}</section>
+
+      <section>
+        <div class="navhead" style="padding:0 2px 10px"><span class="eyebrow">Every priced item</span>
+          <span class="col-n num">${costed.length}</span></div>
+        ${costed.length ? tableView(sortItems(costed), null)
+          : `<div class="listwrap"><div class="empty"><h4>No prices yet</h4>
+             Add a cost to any vendor, booking or purchase and it lands here.</div></div>`}
+      </section>
+    </div>`;
+}
+
 function renderSection(sec){
   if(sec.kind==="calendar") return renderCalendar();
+  if(sec.kind==="budget")   return renderBudget(sec);
   let list = S.items.filter(i=>i.section_id===sec.id).filter(matchQ);
   if(UI.filter) list = list.filter(i=>i.event_id===UI.filter);
   const p = progress(list), k = kindOf(sec);
@@ -1162,7 +1487,7 @@ function renderEvent(ev){
     return `<div class="lrow" style="cursor:default">
       ${icon(s.icon)}<span class="lrow-t">${esc(s.name)}</span>
       <span class="lrow-m" style="gap:14px">
-        <span style="width:110px"><span class="bar"><i style="width:${ps.pct}%"></i></span></span>
+        <span style="width:110px;display:inline-block"><span class="bar"><i style="width:${ps.pct}%"></i></span></span>
         <span class="col-n num" style="width:74px;text-align:right">${ps.done} / ${ps.total}</span></span></div>`;
   }).join("");
 
@@ -1187,6 +1512,17 @@ function renderEvent(ev){
 
       <section>
         <div class="navhead" style="padding:0 2px 10px"><span class="eyebrow">Everything for ${esc(ev.name)}</span></div>
+        <form class="quickadd" data-act="add-item" data-event="${ev.id}">
+          <input class="input" name="title" placeholder="Add something for ${esc(ev.name)}…" autocomplete="off" required>
+          <select class="input" name="section_id" style="width:auto" aria-label="Which tab it goes in">
+            ${S.sections.filter(s=>s.kind!=="calendar").map(s=>
+              `<option value="${s.id}" ${s.id===UI._lastAddSection?"selected":""}>${esc(s.name)}</option>`).join("")}
+          </select>
+          <select class="input" name="priority" style="width:auto" aria-label="Priority">
+            ${PRIORITIES.map(([v,l])=>`<option value="${v}" ${v==="medium"?"selected":""}>${l}</option>`).join("")}
+          </select>
+          <button class="btn btn-primary" type="submit">${icon("plus")}Add</button>
+        </form>
         ${renderItems(list, null, "ev:"+ev.id)}
       </section>
     </div>`;
@@ -1279,9 +1615,22 @@ function drawerHtml(i){
       ${anchor?`<div style="font-size:11.5px;color:var(--muted);margin-top:-6px">
         Counting back from ${esc(fmtD(anchor))}${eventOf(i)?` (${esc(eventOf(i).name)})`:" (wedding day)"}.</div>`:""}
 
+      ${k.money?`<div class="grid2">
+        <label class="field"><span>Total quote (${esc(S.settings.currency)})</span>
+          <input class="input num" type="number" min="0" step="1" data-f="cost" value="${Number(i.cost)||0}"></label>
+        <label class="field"><span>Paid so far</span>
+          <input class="input num" type="number" min="0" step="1" data-f="paid" value="${paidOf(i)}"></label>
+      </div>
+      ${lineTotal(i) ? `<div class="balbar">
+        <span class="pill ${payState(i).cls}">${payState(i).label}</span>
+        <span class="num">${balanceOf(i)
+          ? `<b>${esc(money(balanceOf(i)))}</b> still to pay`
+          : "Nothing outstanding"}</span>
+        <span class="topspace"></span>
+        ${balanceOf(i)?`<button class="btn btn-sm" data-act="pay-full" data-id="${i.id}">Mark fully paid</button>`:""}
+      </div>`:""}`:""}
+
       <div class="grid2">
-        ${k.money?`<label class="field"><span>Cost (${esc(S.settings.currency)})</span>
-          <input class="input num" type="number" min="0" step="1" data-f="cost" value="${Number(i.cost)||0}"></label>`:""}
         ${k.qty?`<label class="field"><span>How many</span>
           <input class="input num" type="number" min="1" step="1" data-f="qty" value="${Number(i.qty)||1}"></label>`:""}
         <label class="field"><span>Who's on it</span>
@@ -1290,6 +1639,19 @@ function drawerHtml(i){
 
       <label class="field"><span>Notes</span>
         <textarea class="input" data-f="detail" placeholder="Anything worth remembering…">${esc(i.detail||"")}</textarea></label>
+
+      <div class="field"><span>Attachments</span>
+        <div class="filelist">
+          ${S.files.filter(f=>f.item_id===i.id).map(f=>`<div class="filerow">
+            ${icon((f.mime||"").startsWith("image/")?"camera":"clip")}
+            <button class="filename" data-act="open-file" data-id="${f.id}">${esc(f.name)}</button>
+            <span class="filesize num">${fmtSize(f.size||0)}</span>
+            <button class="btn btn-ghost btn-sm" data-act="del-file" data-id="${f.id}" aria-label="Delete ${esc(f.name)}">${icon("x")}</button>
+          </div>`).join("")}
+          <button class="btn btn-sm" type="button" data-act="attach-file" data-id="${i.id}"
+            style="align-self:flex-start">${icon("clip")}Attach a photo or file</button>
+        </div>
+      </div>
     </div>
     <div class="drawer-f">
       <button class="btn btn-danger btn-sm" data-act="del-item" data-id="${i.id}">${icon("trash")}Delete</button>
@@ -1322,7 +1684,16 @@ function modalEvents(){
       <input class="input" name="name" data-keep="new-event" placeholder="New event name — e.g. Mata Ki Chowki" required>
       <button class="btn btn-primary btn-sm" type="submit">${icon("plus")}Add event</button>
     </form>
-    <p style="font-size:12px;color:var(--muted);margin:0">Deleting an event keeps its tasks — they just lose the tag.</p>`);
+    <p style="font-size:12px;color:var(--muted);margin:0">Deleting an event keeps its tasks — they just lose the tag.</p>
+    <hr style="border:0;border-top:1px solid var(--line);margin:4px 0">
+    <span class="eyebrow">Or start from a set</span>
+    <div class="chips">
+      ${Object.entries(TEMPLATES).map(([k,t])=>
+        `<button class="chip" data-act="template" data-k="${k}">${esc(t.name)}</button>`).join("")}
+    </div>
+    <p style="font-size:12px;color:var(--muted);margin:0">
+      Replaces the events above. Everything you've planned stays put — those items
+      just lose their event tag, and you can re-tag them from any list.</p>`);
 }
 function modalSection(){
   return modalShell("Add a planning tab", `
@@ -1343,10 +1714,12 @@ function modalSection(){
     </form>
     <hr style="border:0;border-top:1px solid var(--line);margin:4px 0">
     <span class="eyebrow">Your tabs</span>
-    ${S.sections.map(s=>`<div class="mgrow">
+    ${S.sections.map((s,idx)=>`<div class="mgrow">
         <button class="iconpick" data-act="pick-icon" data-t="sections" data-id="${s.id}" aria-label="Change icon">${icon(s.icon)}</button>
         <input class="input" value="${esc(s.name)}" data-act="sec-name" data-id="${s.id}" aria-label="Tab name">
         <span class="pill pill-mute">${esc(kindOf(s).label)}</span>
+        <button class="btn btn-ghost btn-sm" data-act="sec-move" data-id="${s.id}" data-d="-1" ${idx===0?"disabled":""} aria-label="Move up">${icon("up")}</button>
+        <button class="btn btn-ghost btn-sm" data-act="sec-move" data-id="${s.id}" data-d="1" ${idx===S.sections.length-1?"disabled":""} aria-label="Move down">${icon("down")}</button>
         <button class="btn btn-ghost btn-sm" data-act="sec-del" data-id="${s.id}" aria-label="Delete">${icon("trash")}</button>
       </div>`).join("")}`);
 }
@@ -1382,7 +1755,7 @@ function modalSettings(){
       <button class="btn btn-sm" data-act="theme">${icon("moon")}Switch theme</button>
     </div>
     <p style="font-size:12px;color:var(--muted);margin:0">
-      ${LIVE ? "Connected to your shared Supabase project — everyone with the link sees the same plan, live."
+      ${LIVE ? "Connected to the shared plan"+(DB.session?.user?.email?` as <b>${esc(DB.session.user.email)}</b>`:"")+" — edits sync live to everyone signed in."
              : "Running on this browser only. Add your Supabase keys near the top of <code>index.html</code> to share one live plan."}</p>`);
 }
 function modalShell(title, body){
@@ -1454,6 +1827,23 @@ function go(route){ UI.route=route; UI.q=""; UI.filter=null; document.body.class
    16. Events
    =========================================================================== */
 function nextOrder(t){ return (S[t].reduce((n,x)=>Math.max(n,x.sort_order||0),0)) + 10; }
+
+/* Swap the event list for one of the starter sets. Items are never deleted —
+   they just lose their event tag (the database does this via on delete set null). */
+function applyTemplate(key){
+  const t = TEMPLATES[key]; if(!t) return;
+  const n = S.items.filter(i=>i.event_id).length;
+  if(!confirm(`Replace your events with the ${t.name} set?`
+    + (n?`\n\n${n} item${n===1?"":"s"} will stay in their tabs but lose the event tag.`:""))) return;
+  S.items.forEach(i=>{ i.event_id = null; });
+  [...S.events].forEach(e=>{ S.events = S.events.filter(x=>x.id!==e.id); DB.remove("events", e.id); });
+  t.events.forEach(([name,ic],n2)=>addRow("events", {
+    id:uid(), slug:uniqueSlug("events",name), name, icon:ic,
+    event_date:null, sort_order:(n2+1)*10, created_at:new Date().toISOString()}));
+  UI.route = {type:"dashboard"};
+  render(); renderOverlay();
+  toast(`${t.name} events loaded`);
+}
 function slugify(s){ return String(s).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40)
                      || "x-"+Math.random().toString(36).slice(2,7); }
 function uniqueSlug(t,base){ let s=slugify(base), n=2; while(S[t].some(x=>x.slug===s)){ s=slugify(base)+"-"+n++; } return s; }
@@ -1467,6 +1857,8 @@ document.addEventListener("click", e=>{
     case "go-dash":    return go({type:"dashboard"});
     case "go-event":   return go({type:"event", id});
     case "go-section": return go({type:"section", id});
+    case "go-kind":    { const sec = sectionForKinds(el.dataset.kinds.split(","));
+                         return sec ? go({type:"section", id:sec.id}) : undefined; }
     case "close":      return closeOverlay();
     case "open":       e.preventDefault(); return openDrawer(id);
 
@@ -1496,12 +1888,21 @@ document.addEventListener("click", e=>{
                         const a1=S.events[i].sort_order, b1=S.events[j].sort_order;
                         mutate("events", S.events[i].id, {sort_order:b1});
                         mutate("events", S.events[j].id, {sort_order:a1});
-                        S.events.sort((x,y)=>x.sort_order-y.sort_order); return renderOverlay(); }
+                        S.events.sort((x,y)=>x.sort_order-y.sort_order);
+                        return render(); }   // full render: the sidebar order changed too
     case "ev-del":    { const ev=S.events.find(x=>x.id===id); if(!ev) return;
                         if(!confirm(`Remove “${ev.name}”? Its tasks stay, but lose the event tag.`)) return;
                         S.items.forEach(i=>{ if(i.event_id===id) i.event_id=null; });
                         if(UI.route.type==="event"&&UI.route.id===id) UI.route={type:"dashboard"};
                         delRow("events", id); return renderOverlay(); }
+    case "sec-move":  { const d=Number(el.dataset.d), i=S.sections.findIndex(x=>x.id===id), j=i+d;
+                        if(j<0||j>=S.sections.length) return;
+                        const a1=S.sections[i].sort_order, b1=S.sections[j].sort_order;
+                        mutate("sections", S.sections[i].id, {sort_order:b1});
+                        mutate("sections", S.sections[j].id, {sort_order:a1});
+                        S.sections.sort((x,y)=>x.sort_order-y.sort_order);
+                        return render(); }   // full render: the sidebar order changed too
+    case "template":  return applyTemplate(el.dataset.k);
     case "sec-del":   { const sec=S.sections.find(x=>x.id===id); if(!sec) return;
                         const n=S.items.filter(i=>i.section_id===id).length;
                         if(!confirm(`Delete the “${sec.name}” tab${n?` and its ${n} item${n>1?"s":""}`:""}?`)) return;
@@ -1509,6 +1910,8 @@ document.addEventListener("click", e=>{
                         if(UI.route.type==="section"&&UI.route.id===id) UI.route={type:"dashboard"};
                         delRow("sections", id); return renderOverlay(); }
 
+    case "pay-full":  { const it=S.items.find(x=>x.id===id); if(!it) return;
+                        return mutate("items", id, {paid: lineTotal(it)}); }
     case "del-item":  { if(!confirm("Delete this item?")) return;
                         UI.drawer=null; return delRow("items", id); }
     case "theme":     { const cur=document.documentElement.dataset.theme
@@ -1517,6 +1920,19 @@ document.addEventListener("click", e=>{
                         document.documentElement.dataset.theme=next; save("wp.theme",next); return; }
     case "export":    return doExport();
     case "import":    return doImport();
+    case "signout":   if(LIVE && DB.sb) DB.sb.auth.signOut(); return;
+
+    case "photo-add":    pickFile("image/*", async file=>{
+                           if(!file) return;
+                           try{ photoEditor(await compressImage(file, 2400)); }
+                           catch(e){ toast("Couldn't read that image"); }
+                         }); return;
+    case "photo-edit":   if(S.settings.couple_photo) photoEditor(S.settings.couple_photo); return;
+    case "photo-remove": if(confirm("Remove the photo?")) setSettings({couple_photo:null}); return;
+    case "attach-file":  pickFile("", file=>attachTo(id, file)); return;
+    case "open-file":    openFile(id); return;
+    case "del-file":     { const f=S.files.find(x=>x.id===id);
+                           if(f && confirm(`Delete “${f.name}”?`)) delRow("files", id); return; }
   }
 });
 
@@ -1526,14 +1942,34 @@ document.addEventListener("submit", e=>{
   e.preventDefault();
   const fd = new FormData(f);
 
+  if(f.dataset.act==="send-link"){
+    const email=(fd.get("email")||"").toString().trim().toLowerCase(); if(!email) return;
+    const btn=f.querySelector('[type="submit"]'); btn.disabled=true; btn.textContent="Sending…";
+    DB.sendLink(email).then(error=>{
+      if(!error) return renderLogin({kind:"ok",
+        text:"Link sent to "+email+". Open it on this device and you're in."});
+      const m=(error.message||"").toLowerCase();
+      renderLogin({kind:"err", text:
+        m.includes("not allowed")||m.includes("not found")
+          ? "That email isn't on the guest list yet — ask the couple to add you."
+        : m.includes("rate")
+          ? "Too many emails just now — wait a minute and try again."
+        : "Couldn't send the link. Check the address and try again."});
+    });
+    return;
+  }
   if(f.dataset.act==="add-item"){
     const title=(fd.get("title")||"").toString().trim(); if(!title) return;
-    const sec=S.sections.find(x=>x.id===f.dataset.section); if(!sec) return;
+    // Section either fixed by the page (tab pages) or picked in the form (event pages).
+    const secId = f.dataset.section || (fd.get("section_id")||"").toString();
+    const sec=S.sections.find(x=>x.id===secId); if(!sec) return;
+    if(!f.dataset.section) UI._lastAddSection = sec.id;   // event pages remember the last tab used
     addRow("items", {
-      id:uid(), section_id:sec.id, event_id:(fd.get("event_id")||null)||null,
+      id:uid(), section_id:sec.id,
+      event_id:(f.dataset.event || fd.get("event_id") || null) || null,
       title, detail:null, status:kindOf(sec).statuses[0][0],
       priority:(fd.get("priority")||"medium").toString(),
-      cost:0, qty:1, due_date:null, assignee:null,
+      cost:Number(fd.get("cost"))||0, qty:1, due_date:null, assignee:null,
       sort_order:nextOrder("items"), created_at:new Date().toISOString(),
     });
     // render() has just replaced #view, so re-find the live form to keep typing.
@@ -1573,7 +2009,7 @@ document.addEventListener("change", e=>{
       const due = new Date(anchor); due.setDate(anchor.getDate()-n);
       return mutate("items", it.id, {due_date:isoD(due)});
     }
-    const v = ["cost","qty"].includes(d) ? Number(el.value)||0
+    const v = ["cost","qty","paid"].includes(d) ? Number(el.value)||0
             : ["event_id","due_date","assignee","detail"].includes(d) ? (el.value||null)
             : el.value;
     return mutate("items", it.id, {[d]:v});
@@ -1636,6 +2072,173 @@ document.addEventListener("drop", e=>{
   mutate("items", id, {status: col.dataset.drop});
 });
 
+/* Photos & attachments */
+function pickFile(accept, cb){
+  const inp = document.createElement("input");
+  inp.type = "file"; if(accept) inp.accept = accept;
+  inp.onchange = () => cb(inp.files[0]);
+  inp.click();
+}
+function compressImage(file, maxDim){
+  return new Promise((res, rej)=>{
+    const url = URL.createObjectURL(file), im = new Image();
+    im.onload = ()=>{
+      const sc = Math.min(1, maxDim/Math.max(im.width, im.height));
+      const c = document.createElement("canvas");
+      c.width = Math.max(1, Math.round(im.width*sc));
+      c.height = Math.max(1, Math.round(im.height*sc));
+      c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      res(c.toDataURL("image/jpeg", .82));
+    };
+    im.onerror = rej; im.src = url;
+  });
+}
+function readAsDataURL(file){
+  return new Promise((res, rej)=>{
+    const r = new FileReader();
+    r.onload = ()=>res(r.result); r.onerror = rej;
+    r.readAsDataURL(file);
+  });
+}
+function fmtSize(n){ return n>950*1024 ? (n/1048576).toFixed(1)+" MB" : Math.max(1,Math.round(n/1024))+" KB"; }
+function showLightbox(src){
+  const d = document.createElement("div");
+  d.className = "lightbox"; d.innerHTML = `<img src="${src}" alt="">`;
+  d.onclick = ()=>d.remove();
+  document.body.appendChild(d);
+}
+/* Couple-photo editor: cover-crop with pan + zoom, aspect presets, 90°
+   rotation and filter presets. Exports a JPEG and saves it to settings. */
+const PFILTERS = [
+  ["none",   "Original", "none"],
+  ["golden", "Golden",   "brightness(1.04) contrast(1.03) saturate(1.12) sepia(0.18)"],
+  ["soft",   "Soft",     "brightness(1.07) contrast(0.93) saturate(1.05)"],
+  ["mono",   "Mono",     "grayscale(1) contrast(1.06)"],
+];
+const PASPECTS = [["wide","Wide",16/9],["classic","Classic",4/3],["square","Square",1]];
+
+function photoEditor(src){
+  const im = new Image();
+  im.onerror = ()=>toast("Couldn't read that image");
+  im.onload = ()=>{
+    const st = {zoom:1, x:0, y:0, rot:0, f:"none", a:"wide"};
+    const ed = document.createElement("div");
+    ed.className = "peditor";
+    ed.innerHTML = `
+      <div class="peditor-card">
+        <h3>Adjust the photo</h3>
+        <canvas></canvas>
+        <div class="peditor-row"><span class="eyebrow">Zoom</span>
+          <input type="range" min="1" max="3" step="0.01" value="1" aria-label="Zoom">
+          <button class="btn btn-sm" data-ed="rotate">${icon("rotate")}Rotate</button></div>
+        <div class="peditor-row"><span class="eyebrow">Shape</span>
+          ${PASPECTS.map(([k,l])=>`<button class="chip" data-ed="aspect" data-v="${k}" aria-pressed="${k===st.a}">${l}</button>`).join("")}</div>
+        <div class="peditor-row"><span class="eyebrow">Look</span>
+          ${PFILTERS.map(([k,l])=>`<button class="chip" data-ed="filter" data-v="${k}" aria-pressed="${k===st.f}">${l}</button>`).join("")}</div>
+        <div class="peditor-row" style="justify-content:flex-end">
+          <button class="btn" data-ed="cancel">Cancel</button>
+          <button class="btn btn-primary" data-ed="save">${icon("check")}Use this photo</button></div>
+      </div>`;
+    document.body.appendChild(ed);
+
+    const cv = ed.querySelector("canvas"), ctx = cv.getContext("2d");
+    const dpr = Math.min(2, window.devicePixelRatio||1);
+    let fw, fh;
+
+    const dims = ()=>{ const odd = (st.rot%180)!==0;
+      return {rw: odd?im.height:im.width, rh: odd?im.width:im.height}; };
+    function frame(){
+      const ar = PASPECTS.find(p=>p[0]===st.a)[2];
+      fw = Math.min(660, window.innerWidth-80);
+      fh = Math.round(fw/ar);
+      cv.width = fw*dpr; cv.height = fh*dpr;
+      cv.style.width = fw+"px"; cv.style.height = fh+"px";
+    }
+    function paint(target, w, h, scale){
+      const {rw, rh} = dims();
+      const sc = Math.max(w/rw, h/rh) * st.zoom;
+      const maxX = Math.max(0,(rw*sc-w)/2), maxY = Math.max(0,(rh*sc-h)/2);
+      st.x = Math.min(maxX/scale, Math.max(-maxX/scale, st.x));
+      st.y = Math.min(maxY/scale, Math.max(-maxY/scale, st.y));
+      target.save();
+      target.filter = PFILTERS.find(p=>p[0]===st.f)[2];
+      target.translate(w/2 + st.x*scale, h/2 + st.y*scale);
+      target.rotate(st.rot*Math.PI/180);
+      target.scale(sc, sc);
+      target.drawImage(im, -im.width/2, -im.height/2);
+      target.restore();
+    }
+    function draw(){
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+      ctx.clearRect(0,0,fw,fh);
+      paint(ctx, fw, fh, 1);
+    }
+    frame(); draw();
+
+    // drag to reposition
+    let drag = null;
+    cv.addEventListener("pointerdown", e=>{ drag={x:e.clientX-st.x, y:e.clientY-st.y}; cv.setPointerCapture(e.pointerId); });
+    cv.addEventListener("pointermove", e=>{ if(!drag) return; st.x=e.clientX-drag.x; st.y=e.clientY-drag.y; draw(); });
+    cv.addEventListener("pointerup",   ()=>{ drag=null; });
+    cv.addEventListener("wheel", e=>{ e.preventDefault();
+      st.zoom = Math.min(3, Math.max(1, st.zoom - Math.sign(e.deltaY)*0.12));
+      ed.querySelector('input[type="range"]').value = st.zoom; draw();
+    }, {passive:false});
+    ed.querySelector('input[type="range"]').addEventListener("input", e=>{ st.zoom=Number(e.target.value); draw(); });
+
+    ed.addEventListener("click", e=>{
+      const b = e.target.closest("[data-ed]"); if(!b) return;
+      const act = b.dataset.ed;
+      if(act==="cancel") return ed.remove();
+      if(act==="rotate"){ st.rot=(st.rot+90)%360; st.x=st.y=0; frame(); draw(); return; }
+      if(act==="aspect"){ st.a=b.dataset.v; st.x=st.y=0;
+        ed.querySelectorAll('[data-ed="aspect"]').forEach(c=>c.setAttribute("aria-pressed", c===b));
+        frame(); draw(); return; }
+      if(act==="filter"){ st.f=b.dataset.v;
+        ed.querySelectorAll('[data-ed="filter"]').forEach(c=>c.setAttribute("aria-pressed", c===b));
+        draw(); return; }
+      if(act==="save"){
+        const outW = 1600, outH = Math.round(outW*fh/fw), k = outW/fw;
+        const oc = document.createElement("canvas"); oc.width=outW; oc.height=outH;
+        paint(oc.getContext("2d"), outW, outH, k);
+        setSettings({couple_photo: oc.toDataURL("image/jpeg", .85)});
+        ed.remove(); toast("Photo updated");
+      }
+    });
+    const esc = e=>{ if(e.key==="Escape"){ ed.remove(); document.removeEventListener("keydown", esc); } };
+    document.addEventListener("keydown", esc);
+  };
+  im.src = src;
+}
+
+async function attachTo(itemId, file){
+  if(!file) return;
+  let uri;
+  try{
+    uri = file.type.startsWith("image/") ? await compressImage(file, 1600)
+                                         : await readAsDataURL(file);
+  }catch(e){ return toast("Couldn't read that file"); }
+  if(uri.length > 4.5*1024*1024) return toast("Too big — keep files under about 3 MB");
+  addRow("files", {
+    id:uid(), item_id:itemId, name:file.name,
+    mime:file.type.startsWith("image/") ? "image/jpeg" : (file.type||"application/octet-stream"),
+    size:Math.round(uri.length*3/4), data:uri, created_at:new Date().toISOString(),
+  });
+  toast("Attached");
+}
+async function openFile(id){
+  const meta = S.files.find(x=>x.id===id); if(!meta) return;
+  const data = await DB.getFileData(id);
+  if(!data) return toast("Couldn't load the file");
+  if((meta.mime||"").startsWith("image/")) return showLightbox(data);
+  const blob = await (await fetch(data)).blob();
+  const u = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = u; a.download = meta.name; a.click();
+  setTimeout(()=>URL.revokeObjectURL(u), 4000);
+}
+
 /* Backup */
 function doExport(){
   const blob = new Blob([JSON.stringify({exported:new Date().toISOString(), ...S}, null, 2)],
@@ -1667,10 +2270,13 @@ function doImport(){
 (async function boot(){
   const t = load("wp.theme", null);
   if(t) document.documentElement.dataset.theme = t;
+  const fav = document.createElement("link");
+  fav.rel = "icon"; fav.href = LOGO; document.head.appendChild(fav);
 
   $("#view").innerHTML = `<div class="empty"><h4>Opening your plan…</h4></div>`;
+  let ready;
   try{
-    await DB.init();
+    ready = await DB.init();
   }catch(err){
     console.error(err);
     $("#view").innerHTML = `<div class="banner" style="background:var(--bad-wash);color:var(--bad)">
@@ -1678,6 +2284,7 @@ function doImport(){
       <code>index.html</code>, and that you ran <code>schema.sql</code>. Details are in the browser console.</span></div>`;
     return;
   }
+  if(ready === false) return;   // sign-in screen is up; start() takes over after login
   UI.ready = true;
   render();
 })();
