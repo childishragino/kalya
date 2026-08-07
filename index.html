@@ -321,10 +321,16 @@ button.box:hover{border-color:var(--accent); transform:translateY(-1px)}
 }
 
 .upnext{list-style:none; margin:0; padding:0}
-.upnext li{display:flex; align-items:center; gap:12px; padding:11px 18px; border-bottom:1px solid var(--line)}
+.upnext li{border-bottom:1px solid var(--line)}
 .upnext li:last-child{border-bottom:0}
-.upnext .u-t{flex:1; min-width:0; font-size:14px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
-.upnext .u-s{font-size:11.5px; color:var(--muted)}
+.u-row{
+  display:flex; align-items:center; gap:10px 12px; flex-wrap:wrap; width:100%;
+  text-align:left; padding:11px 18px; min-height:46px;
+}
+.u-row:hover{background:var(--surface-2)}
+.u-t{flex:1 1 auto; min-width:150px; font-size:14px}
+.u-meta{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+.u-s{font-size:11.5px; color:var(--muted)}
 
 /* ---------------------------------------------------------------------------
    Toolbar + chips
@@ -378,19 +384,23 @@ button.box:hover{border-color:var(--accent); transform:translateY(-1px)}
 .listwrap{background:var(--surface); border:1px solid var(--line); border-radius:var(--r-lg); overflow:hidden; box-shadow:var(--shadow)}
 .lgroup{padding:9px 18px; background:var(--surface-2); border-bottom:1px solid var(--line); display:flex; gap:8px; align-items:center}
 .lgroup h4{font-size:12px; letter-spacing:.02em}
-.lrow{display:flex; align-items:center; gap:12px; padding:11px 18px; border-bottom:1px solid var(--line); width:100%; text-align:left}
+.lrow{display:flex; align-items:center; gap:10px 12px; flex-wrap:wrap; padding:11px 18px; border-bottom:1px solid var(--line); width:100%; text-align:left}
 .lrow:last-child{border-bottom:0}
 .lrow:hover{background:var(--surface-2)}
 .tick{
-  width:19px;height:19px;flex:none;border-radius:6px;border:1.5px solid var(--line-2);
+  width:24px;height:24px;flex:none;border-radius:7px;border:1.5px solid var(--line-2);
   display:grid;place-items:center;background:var(--surface);color:transparent;
 }
 .tick:hover{border-color:var(--accent)}
 .tick[data-on="1"]{background:var(--ok); border-color:var(--ok); color:#fff}
 .tick .ic{width:12px;height:12px;stroke-width:2.6}
-.lrow-t{flex:1; min-width:0; font-size:14px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+/* min-width stops a row full of badges from squeezing the title to nothing */
+.lrow-t{
+  flex:1 1 auto; min-width:150px; font-size:14px; padding:3px 0;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
 .lrow-t.done{color:var(--faint); text-decoration:line-through}
-.lrow-m{display:flex; align-items:center; gap:10px; flex-none}
+.lrow-m{display:flex; align-items:center; gap:10px; flex:0 1 auto; flex-wrap:wrap}
 
 /* ---------------------------------------------------------------------------
    Table
@@ -402,7 +412,11 @@ th{
   padding:11px 14px; border-bottom:1px solid var(--line); white-space:nowrap; background:var(--surface-2);
   position:sticky; top:0;
 }
-th button{display:inline-flex; align-items:center; gap:4px; font:inherit; color:inherit; letter-spacing:inherit; text-transform:inherit}
+th{padding:0}
+th button{
+  display:inline-flex; align-items:center; gap:4px; font:inherit; color:inherit;
+  letter-spacing:inherit; text-transform:inherit; padding:12px 14px; width:100%; min-height:40px;
+}
 th button:hover{color:var(--accent)}
 td{padding:10px 14px; border-bottom:1px solid var(--line); vertical-align:middle}
 tbody tr:last-child td{border-bottom:0}
@@ -414,13 +428,13 @@ td.right{text-align:right; font-variant-numeric:tabular-nums}
 /* ---------------------------------------------------------------------------
    Calendar
 --------------------------------------------------------------------------- */
-.calhead{display:flex; align-items:center; gap:12px; margin-bottom:14px}
-.calhead h3{font-family:var(--serif); font-size:20px; min-width:190px}
+.calhead{display:flex; align-items:center; gap:10px 12px; flex-wrap:wrap; margin-bottom:14px}
+.calhead h3{font-family:var(--serif); font-size:20px; min-width:150px}
 .cal{display:grid; grid-template-columns:repeat(7,1fr); gap:1px; background:var(--line);
      border:1px solid var(--line); border-radius:var(--r-lg); overflow:hidden}
 .cal-dow{background:var(--surface-2); padding:8px 10px; font-size:11px; letter-spacing:.07em;
          text-transform:uppercase; color:var(--muted); text-align:center}
-.cal-d{background:var(--surface); min-height:104px; padding:7px 8px; display:flex; flex-direction:column; gap:4px}
+.cal-d{background:var(--surface); min-height:104px; min-width:0; padding:7px 8px; display:flex; flex-direction:column; gap:4px}
 .cal-d.out{background:var(--surface-2); color:var(--faint)}
 .cal-n{font-size:12px; font-variant-numeric:tabular-nums; color:var(--muted)}
 .cal-d.today .cal-n{
@@ -429,14 +443,17 @@ td.right{text-align:right; font-variant-numeric:tabular-nums}
 }
 .cal-d.wed{background:var(--accent-wash)}
 .cal-e{
-  font-size:11px; padding:2px 6px; border-radius:5px; background:var(--surface-2);
+  font-size:11px; padding:5px 6px; min-height:24px; border-radius:5px; background:var(--surface-2);
   border-left:2.5px solid var(--accent); text-align:left; width:100%;
   overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
 }
 .cal-e:hover{background:var(--accent-wash)}
 .cal-e.done{border-left-color:var(--ok); color:var(--faint)}
 .cal-e.late{border-left-color:var(--bad)}
-.cal-mark{font-size:10.5px; font-weight:700; color:var(--accent-ink); letter-spacing:.04em}
+.cal-mark{
+  font-size:10.5px; font-weight:700; color:var(--accent-ink); letter-spacing:.04em;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
 
 /* ---------------------------------------------------------------------------
    Drawer + modal
@@ -491,6 +508,41 @@ td.right{text-align:right; font-variant-numeric:tabular-nums}
   background:var(--ink); color:var(--paper); padding:9px 16px; border-radius:999px;
   font-size:13px; box-shadow:var(--shadow-lg); animation:pop .18s ease;
 }
+
+/* ---------------------------------------------------------------------------
+   Rich-text notes
+--------------------------------------------------------------------------- */
+.rtbar{display:flex; gap:3px; flex-wrap:wrap; margin-bottom:-2px}
+.rtb{
+  min-width:30px; height:30px; padding:0 7px; border-radius:7px; border:1px solid transparent;
+  display:inline-grid; place-items:center; color:var(--ink-2); font-size:13.5px; line-height:1;
+}
+.rtb:hover{background:var(--surface-2); border-color:var(--line-2); color:var(--ink)}
+.rtb .ic{width:16px; height:16px}
+.rtb b{font-size:14px} .rtb i{font-family:var(--serif); font-size:15px} .rtb u{font-size:13.5px}
+
+.rt{
+  min-height:112px; max-height:320px; overflow-y:auto; padding:10px 12px;
+  border:1px solid var(--line-2); border-radius:9px; background:var(--surface);
+  font-size:14px; line-height:1.55; outline:none;
+}
+.rt:focus{border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-wash)}
+.rt:empty::before{content:attr(data-ph); color:var(--faint)}
+.rt > :first-child{margin-top:0} .rt > :last-child{margin-bottom:0}
+.rt p{margin:0 0 7px}
+.rt ul,.rt ol{margin:6px 0; padding-left:22px}
+.rt li{margin:2px 0}
+.rt ul.cl{list-style:none; padding-left:1px}
+.rt ul.cl li{display:flex; align-items:flex-start; gap:8px}
+.cb{
+  width:17px; height:17px; flex:none; margin-top:2px; border-radius:5px;
+  border:1.5px solid var(--line-2); background:var(--surface); cursor:pointer;
+  display:inline-grid; place-items:center; user-select:none;
+}
+.cb:hover{border-color:var(--accent)}
+.cb[data-cb="1"]{background:var(--ok); border-color:var(--ok)}
+.cb[data-cb="1"]::after{content:"✓"; color:#fff; font-size:11px; font-weight:700; line-height:1}
+.rt ul.cl li:has(.cb[data-cb="1"]){color:var(--faint); text-decoration:line-through}
 
 .filelist{display:flex; flex-direction:column; gap:6px}
 .filerow{
@@ -569,7 +621,8 @@ td.right{text-align:right; font-variant-numeric:tabular-nums}
   .crumb{font-size:17px}
   .search input{width:88px}
   .viewtab span{display:none}
-  .viewtab{padding:6px 9px}
+  .viewtab{padding:8px 11px; min-height:34px}
+  .navbtn{padding:6px 10px; min-height:30px}
 }
 @media (max-width:560px){
   .boxes{grid-template-columns:1fr 1fr; gap:10px}
@@ -631,6 +684,8 @@ td.right{text-align:right; font-variant-numeric:tabular-nums}
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 6.5h16M9.5 6.5v-2h5v2M6.5 6.5 7.5 20h9l1-13.5M10.5 10v6M13.5 10v6"/></symbol>
   <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
   <symbol id="i-clip" viewBox="0 0 24 24"><path d="M20.2 11.6l-8 8a5 5 0 0 1-7.1-7.1l8.6-8.6a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.65 1.65 0 0 1-2.3-2.3l7.8-7.8"/></symbol>
+  <symbol id="i-listol" viewBox="0 0 24 24"><path d="M9.5 6.5h11M9.5 12h11M9.5 17.5h11"/><path d="M3 4.6h1.4v4M2.9 17.2h2.6M2.9 15.4a1.3 1.3 0 0 1 2.6 0c0 1.2-2.6 1.6-2.6 3.4h2.7"/></symbol>
+  <symbol id="i-note" viewBox="0 0 24 24"><path d="M5 3.5h14v17H5z"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4"/></symbol>
   <symbol id="i-crop" viewBox="0 0 24 24"><path d="M6.5 1.5v14a2 2 0 0 0 2 2h14"/><path d="M1.5 6.5h14a2 2 0 0 1 2 2v14"/></symbol>
   <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M20.5 11a8.5 8.5 0 1 0-2.1 6.6"/><path d="M20.9 4.6v6.6h-6.6"/></symbol>
   <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.6v2.6M12 18.8v2.6M21.4 12h-2.6M5.2 12H2.6M18.6 5.4l-1.8 1.8M7.2 16.8l-1.8 1.8M18.6 18.6l-1.8-1.8M7.2 7.2 5.4 5.4"/></symbol>
@@ -774,8 +829,44 @@ const uid  = () => (crypto.randomUUID ? crypto.randomUUID()
                  : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{
                      const r=Math.random()*16|0; return (c==="x"?r:(r&0x3|0x8)).toString(16);}));
 const esc  = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const icon = (n,cls="ic") => `<svg class="${cls}" aria-hidden="true"><use href="#i-${ICON_NAMES.includes(n)||["board","table","search","plus","x","trash","menu","gear","up","down","left","right","grid","info","moon","download","upload","clip","crop","rotate","suitcase","rings","sparkle","flower","music","glass","gift","plane"].includes(n)?n:"sparkle"}"></use></svg>`;
+const icon = (n,cls="ic") => `<svg class="${cls}" aria-hidden="true"><use href="#i-${ICON_NAMES.includes(n)||["board","table","search","plus","x","trash","menu","gear","up","down","left","right","grid","info","moon","download","upload","clip","crop","rotate","listol","note","suitcase","rings","sparkle","flower","music","glass","gift","plane"].includes(n)?n:"sparkle"}"></use></svg>`;
 const $   = s => document.querySelector(s);
+
+/* --- Rich-text notes ------------------------------------------------------
+   Notes are stored as a small, sanitised subset of HTML. Everything typed or
+   pasted is cleaned first, so only these tags and attributes ever survive. */
+const RT_KEEP = {B:1,STRONG:1,I:1,EM:1,U:1,S:1,STRIKE:1,BR:1,P:1,DIV:1,UL:1,OL:1,LI:1,SPAN:1,A:1};
+const RT_DROP = {SCRIPT:1,STYLE:1,IFRAME:1,OBJECT:1,EMBED:1,LINK:1,META:1,FORM:1,INPUT:1,BUTTON:1,IMG:1};
+
+function cleanHtml(html){
+  const root = new DOMParser()
+    .parseFromString("<div>"+(html||"")+"</div>", "text/html").body.firstElementChild;
+  (function walk(node){
+    [...node.childNodes].forEach(c=>{
+      if(c.nodeType === 3) return;                       // text is always fine
+      if(c.nodeType !== 1)          return c.remove();   // comments etc.
+      if(RT_DROP[c.nodeName])       return c.remove();
+      if(!RT_KEEP[c.nodeName]){ c.replaceWith(...c.childNodes); return; }  // unwrap, keep text
+      [...c.attributes].forEach(a=>{
+        const n = a.name.toLowerCase(), v = a.value;
+        const keep =
+          (c.nodeName==="SPAN" && ((n==="class" && v==="cb") || n==="data-cb" || n==="contenteditable")) ||
+          (c.nodeName==="UL"   &&   n==="class" && v==="cl") ||
+          (c.nodeName==="A"    &&   n==="href"  && /^(https?:|mailto:)/i.test(v));
+        if(!keep) c.removeAttribute(a.name);
+      });
+      walk(c);
+    });
+  })(root);
+  return root.innerHTML.trim();
+}
+/* Notes written before rich text existed are plain text with newlines. */
+function detailHtml(d){
+  if(!d) return "";
+  return /<(b|i|u|s|p|div|ul|ol|li|br|span|strong|em|strike)\b[^>]*>/i.test(d)
+    ? cleanHtml(d) : esc(d).replace(/\n/g, "<br>");
+}
+const plain = h => String(h||"").replace(/<[^>]+>/g," ").replace(/&nbsp;/g," ").replace(/\s+/g," ").trim();
 
 const today0 = () => { const d=new Date(); d.setHours(0,0,0,0); return d; };
 function parseD(s){ if(!s) return null; const [y,m,d]=String(s).slice(0,10).split("-").map(Number);
@@ -1144,12 +1235,14 @@ function renderDashboard(){
     .sort((a,b2)=>a.due_date.localeCompare(b2.due_date)).slice(0,7);
   const upHtml = upcoming.length ? `<ul class="upnext">${upcoming.map(i=>{
       const st=dueState(i), sec=sectionOf(i), ev=eventOf(i), tm=tMinus(i);
-      return `<li><button class="lrow" style="padding:0;border:0;background:none" data-act="open" data-id="${i.id}">
-        <span class="u-t">${esc(i.title)}</span></button>
-        ${ev?`<span class="evtag">${icon(ev.icon)}${esc(ev.name)}</span>`:""}
-        <span class="u-s">${esc(sec?sec.name:"")}</span>
-        ${tm!==null&&tm>0?`<span class="pill pill-mute num">T−${tm}</span>`:""}
-        ${st?`<span class="pill ${st.cls}">${esc(st.text)}</span>`:""}</li>`;
+      return `<li><button class="u-row" data-act="open" data-id="${i.id}">
+        <span class="u-t">${esc(i.title)}</span>
+        <span class="u-meta">
+          ${ev?`<span class="evtag">${icon(ev.icon)}${esc(ev.name)}</span>`:""}
+          <span class="u-s">${esc(sec?sec.name:"")}</span>
+          ${tm!==null&&tm>0?`<span class="pill pill-mute num">T−${tm}</span>`:""}
+          ${st?`<span class="pill ${st.cls}">${esc(st.text)}</span>`:""}
+        </span></button></li>`;
     }).join("")}</ul>`
     : `<div class="empty">Nothing scheduled yet. Add a due date to a task and it will show up here.</div>`;
 
@@ -1208,7 +1301,7 @@ function renderDashboard(){
 function matchQ(i){
   if(!UI.q) return true;
   const q = UI.q.toLowerCase();
-  return (i.title||"").toLowerCase().includes(q) || (i.detail||"").toLowerCase().includes(q)
+  return (i.title||"").toLowerCase().includes(q) || plain(i.detail).toLowerCase().includes(q)
       || (i.assignee||"").toLowerCase().includes(q);
 }
 function sortItems(list){
@@ -1241,7 +1334,8 @@ function itemCard(i){
       ${st?`<span class="pill ${st.cls}">${esc(st.text)}</span>`:""}
     </div>`:""}
     <div class="mcard-f"><span style="display:inline-flex;gap:9px;align-items:center">${prioPill(i.priority)}
-        ${(n=>n?`<span class="evtag">${icon("clip")}${n}</span>`:"")(S.files.filter(f=>f.item_id===i.id).length)}</span>
+        ${(n=>n?`<span class="evtag">${icon("clip")}${n}</span>`:"")(S.files.filter(f=>f.item_id===i.id).length)}
+        ${plain(i.detail)?`<span class="evtag" title="Has notes">${icon("note")}</span>`:""}</span>
       ${k.money && lineTotal(i) ? `<span class="cost">${esc(money(lineTotal(i)))}</span>`
         : k.qty && i.qty>1 ? `<span class="cost">${i.qty} people</span>` : ""}</div>
   </div>`;
@@ -1271,6 +1365,7 @@ function listView(list, sec){
           aria-label="Mark ${done?"not done":"done"}">${icon("check")}</button>
         <button class="lrow-t ${done?"done":""}" data-act="open" data-id="${i.id}" style="background:none;border:0;text-align:left">${esc(i.title)}</button>
         <span class="lrow-m">
+          ${plain(i.detail)?`<span class="evtag" title="Has notes">${icon("note")}</span>`:""}
           ${(n=>n?`<span class="evtag">${icon("clip")}${n}</span>`:"")(S.files.filter(f=>f.item_id===i.id).length)}
           ${ev?`<span class="evtag">${icon(ev.icon)}${esc(ev.name)}</span>`:""}
           ${prioPill(i.priority)}
@@ -1298,9 +1393,11 @@ function tableView(list, sec){
       <td><span class="t-title" data-act="open" data-id="${i.id}">${esc(i.title)}</span></td>
       ${showSec?`<td>${esc(sectionOf(i)?.name||"")}</td>`:""}
       <td>${ev?`<span class="evtag">${icon(ev.icon)}${esc(ev.name)}</span>`:`<span style="color:var(--faint)">—</span>`}</td>
-      <td><select class="input" style="padding:3px 6px;font-size:12.5px" data-act="status" data-id="${i.id}">
+      <td><select class="input" style="padding:3px 6px;font-size:12.5px" data-act="status" data-id="${i.id}"
+            aria-label="Status for ${esc(i.title)}">
         ${statuses.map(([sv,sl])=>`<option value="${sv}" ${i.status===sv?"selected":""}>${esc(sl)}</option>`).join("")}</select></td>
-      <td><select class="input" style="padding:3px 6px;font-size:12.5px" data-act="prio" data-id="${i.id}">
+      <td><select class="input" style="padding:3px 6px;font-size:12.5px" data-act="prio" data-id="${i.id}"
+            aria-label="Priority for ${esc(i.title)}">
         ${PRIORITIES.map(([pv,pl])=>`<option value="${pv}" ${(i.priority||"medium")===pv?"selected":""}>${pl}</option>`).join("")}</select></td>
       <td>${i.due_date?`${esc(fmtD(i.due_date,{day:"numeric",month:"short"}))}
         ${tm!==null&&tm>0?`<span class="pill pill-mute num" style="margin-left:5px">T−${tm}</span>`:""}
@@ -1351,19 +1448,25 @@ function renderBudget(sec){
     .sort((a,b)=>(a.due_date||"9999").localeCompare(b.due_date||"9999") || balanceOf(b)-balanceOf(a));
 
   const rows = groups => groups.filter(g=>g.total>0).sort((a,b)=>b.total-a.total)
-    .map(g=>`<div class="lrow" style="cursor:default">
-      ${icon(g.icon)}<span class="lrow-t">${esc(g.name)}</span>
-      <span class="lrow-m" style="gap:14px">
-        <span class="col-n num" style="width:44px;text-align:right">${pctOf(g.total)}%</span>
-        <span style="width:104px;display:inline-block"><span class="bar gold"><i style="width:${pctOf(g.total)}%"></i></span></span>
-        <span class="cost num" style="width:100px;text-align:right">${esc(money(g.total))}</span>
-      </span></div>`).join("") || `<div class="empty">Nothing with a price yet.</div>`;
+    .map(g=>{
+      const body = `${icon(g.icon)}<span class="lrow-t">${esc(g.name)}</span>
+        <span class="lrow-m" style="gap:14px">
+          <span class="col-n num" style="width:44px;text-align:right">${pctOf(g.total)}%</span>
+          <span style="width:104px;display:inline-block"><span class="bar gold"><i style="width:${pctOf(g.total)}%"></i></span></span>
+          <span class="cost num" style="width:100px;text-align:right">${esc(money(g.total))}</span>
+          ${g.go?icon("right"):""}</span>`;
+      return g.go
+        ? `<button class="lrow" ${g.go} title="Open ${esc(g.name)}">${body}</button>`
+        : `<div class="lrow" style="cursor:default">${body}</div>`;
+    }).join("") || `<div class="empty">Nothing with a price yet.</div>`;
 
   const byTab = S.sections.filter(s=>s.kind!=="calendar").map(s=>({
     name:s.name, icon:s.icon,
+    go:`data-act="go-section-event" data-id="${s.id}" data-ev="${UI.filter||""}"`,
     total: costed.filter(i=>i.section_id===s.id).reduce((n,i)=>n+lineTotal(i),0)}));
   const byEvent = S.events.map(e=>({
     name:e.name, icon:e.icon,
+    go:`data-act="go-event" data-id="${e.id}"`,
     total: costed.filter(i=>i.event_id===e.id).reduce((n,i)=>n+lineTotal(i),0)}))
     .concat([{name:"Not tied to an event", icon:"sparkle",
     total: costed.filter(i=>!i.event_id).reduce((n,i)=>n+lineTotal(i),0)}]);
@@ -1484,11 +1587,13 @@ function renderEvent(ev){
     const inS = list.filter(i=>i.section_id===s.id);
     if(!inS.length) return "";
     const ps = progress(inS);
-    return `<div class="lrow" style="cursor:default">
+    return `<button class="lrow" data-act="go-section-event" data-id="${s.id}" data-ev="${ev.id}"
+        title="Open ${esc(s.name)}, filtered to ${esc(ev.name)}">
       ${icon(s.icon)}<span class="lrow-t">${esc(s.name)}</span>
       <span class="lrow-m" style="gap:14px">
         <span style="width:110px;display:inline-block"><span class="bar"><i style="width:${ps.pct}%"></i></span></span>
-        <span class="col-n num" style="width:74px;text-align:right">${ps.done} / ${ps.total}</span></span></div>`;
+        <span class="col-n num" style="width:74px;text-align:right">${ps.done} / ${ps.total}</span>
+        ${icon("right")}</span></button>`;
   }).join("");
 
   $("#view").innerHTML = `
@@ -1569,7 +1674,12 @@ function renderCalendar(){
    13. Item drawer
    =========================================================================== */
 function openDrawer(id){ UI.drawer = id; renderOverlay(); }
-function closeOverlay(){ UI.drawer = null; UI.modal = null; renderOverlay(); }
+function closeOverlay(){
+  const ed = document.querySelector("[data-rt-editor]");
+  if(ed) saveNotes(ed, true);          // flush anything still in the debounce
+  UI.drawer = null; UI.modal = null;
+  render();                            // full render so note/file badges refresh
+}
 
 function drawerHtml(i){
   const sec = sectionOf(i), k = kindOf(sec);
@@ -1637,8 +1747,22 @@ function drawerHtml(i){
           <input class="input" data-f="assignee" value="${esc(i.assignee||"")}" placeholder="Name"></label>
       </div>
 
-      <label class="field"><span>Notes</span>
-        <textarea class="input" data-f="detail" placeholder="Anything worth remembering…">${esc(i.detail||"")}</textarea></label>
+      <div class="field"><span>Notes</span>
+        <div class="rtbar">
+          <button type="button" class="rtb" data-rt="bold"          title="Bold (Ctrl+B)"><b>B</b></button>
+          <button type="button" class="rtb" data-rt="italic"        title="Italic (Ctrl+I)"><i>I</i></button>
+          <button type="button" class="rtb" data-rt="underline"     title="Underline (Ctrl+U)"><u>U</u></button>
+          <button type="button" class="rtb" data-rt="strikeThrough" title="Strikethrough"><s>S</s></button>
+          <span style="width:7px"></span>
+          <button type="button" class="rtb" data-rt="insertUnorderedList" title="Bullet list">${icon("list")}</button>
+          <button type="button" class="rtb" data-rt="insertOrderedList"   title="Numbered list">${icon("listol")}</button>
+          <button type="button" class="rtb" data-rt="checklist"           title="Checklist">${icon("check")}</button>
+          <span style="width:7px"></span>
+          <button type="button" class="rtb" data-rt="removeFormat" title="Clear formatting">${icon("x")}</button>
+        </div>
+        <div class="rt" contenteditable="true" data-rt-editor data-id="${i.id}"
+             data-ph="Anything worth remembering…">${detailHtml(i.detail)}</div>
+      </div>
 
       <div class="field"><span>Attachments</span>
         <div class="filelist">
@@ -1784,6 +1908,8 @@ function renderOverlay(){
   const ae = document.activeElement;
   const focusKey = (ae && o.contains(ae) && ae.dataset) ? keyOf(ae) : null;
   const caret = focusKey && ae.setSelectionRange ? ae.selectionStart : null;
+  // ...and how far the panel was scrolled, so editing a field doesn't jump to the top
+  const scrolled = [...o.querySelectorAll(".drawer-b, .modal-b")].map(el=>el.scrollTop);
 
   if(UI.drawer){
     const i = S.items.find(x=>x.id===UI.drawer);
@@ -1799,17 +1925,37 @@ function renderOverlay(){
   o.querySelectorAll("[data-keep]").forEach(el=>{
     const v = keep["k:"+el.dataset.keep]; if(v!==undefined) el.value = v;
   });
+  // Focus first — and without scrolling, or focusing a field near the top would
+  // drag the panel up. Only then put the scroll position back.
   if(focusKey){
     const el = [...o.querySelectorAll("input,select,textarea")].find(x=>keyOf(x)===focusKey);
-    if(el){ el.focus(); if(caret!=null){ try{ el.setSelectionRange(caret,caret); }catch(_){} } }
+    if(el){
+      try{ el.focus({preventScroll:true}); }catch(_){ el.focus(); }
+      if(caret!=null){ try{ el.setSelectionRange(caret,caret); }catch(_){} }
+    }
   }
+  o.querySelectorAll(".drawer-b, .modal-b").forEach((el,i)=>{
+    if(scrolled[i]) el.scrollTop = scrolled[i];
+  });
 }
 
 /* ===========================================================================
    15. Render
    =========================================================================== */
+let lastRouteKey = "";
 function render(){
   if(!UI.ready) return;
+
+  /* Rebuilding the markup resets every scroll position. Remember them, so that
+     editing a field doesn't throw the page (or the sidebar, or a board you'd
+     scrolled sideways) back to the top. */
+  const key   = UI.route.type + ":" + (UI.route.id || "");
+  const same  = key === lastRouteKey;
+  const winY  = window.scrollY;
+  const sbY   = ($("#sidebar")   || {}).scrollTop  || 0;
+  const boardX= ($(".board")     || {}).scrollLeft || 0;
+  const tblX  = ($(".tablewrap") || {}).scrollLeft || 0;
+
   renderSidebar(); renderTopbar();
   if(UI.route.type==="event"){
     const ev = S.events.find(x=>x.id===UI.route.id);
@@ -1819,6 +1965,14 @@ function render(){
     if(sec) renderSection(sec); else { UI.route={type:"dashboard"}; renderDashboard(); }
   } else renderDashboard();
   renderOverlay();
+
+  if(sbY && $("#sidebar")) $("#sidebar").scrollTop = sbY;   // sidebar persists across routes
+  if(same){                                                 // same page: keep the reader in place
+    if(boardX && $(".board"))     $(".board").scrollLeft     = boardX;
+    if(tblX   && $(".tablewrap")) $(".tablewrap").scrollLeft = tblX;
+    if(window.scrollY !== winY)   window.scrollTo(0, winY);
+  }
+  lastRouteKey = key;
   save("wp.route", UI.route);
 }
 function go(route){ UI.route=route; UI.q=""; UI.filter=null; document.body.classList.remove("nav-open"); window.scrollTo(0,0); render(); }
@@ -1857,6 +2011,10 @@ document.addEventListener("click", e=>{
     case "go-dash":    return go({type:"dashboard"});
     case "go-event":   return go({type:"event", id});
     case "go-section": return go({type:"section", id});
+    case "go-section-event": {                 // open a tab already filtered to one event
+                       go({type:"section", id});
+                       UI.filter = el.dataset.ev || null;
+                       return render(); }
     case "go-kind":    { const sec = sectionForKinds(el.dataset.kinds.split(","));
                          return sec ? go({type:"section", id:sec.id}) : undefined; }
     case "close":      return closeOverlay();
@@ -2070,6 +2228,96 @@ document.addEventListener("drop", e=>{
   e.preventDefault();
   const id = dragId; dragId = null;
   mutate("items", id, {status: col.dataset.drop});
+});
+
+/* --- Notes editor ---------------------------------------------------------
+   Saves are deliberately "quiet": they update state and the database without
+   calling render(), because re-rendering mid-keystroke would move the caret. */
+let rtTimer;
+function saveNotes(ed, immediate){
+  clearTimeout(rtTimer);
+  const write = () => {
+    const it = S.items.find(x=>x.id === ed.dataset.id); if(!it) return;
+    const html = cleanHtml(ed.innerHTML);
+    const val  = (plain(html) || /<(ul|ol|li)\b/i.test(html)) ? html : null;
+    if(it.detail === val) return;
+    it.detail = val;
+    DB.update("items", it.id, {detail: val});
+  };
+  immediate ? write() : (rtTimer = setTimeout(write, 700));
+}
+function rtEditor(el){ return el && el.closest ? el.closest("[data-rt-editor]") : null; }
+function rtCurrentList(ed){
+  const s = getSelection(); if(!s.rangeCount) return null;
+  let n = s.anchorNode;
+  while(n && n !== ed){ if(n.nodeName === "UL") return n; n = n.parentNode; }
+  return null;
+}
+/* Pressing Enter in a checklist makes a bare <li>; give every one its box. */
+function rtBoxes(ed){
+  ed.querySelectorAll("ul.cl > li").forEach(li=>{
+    if(!li.firstElementChild || !li.firstElementChild.classList.contains("cb")){
+      const s = document.createElement("span");
+      s.className = "cb"; s.setAttribute("contenteditable","false"); s.dataset.cb = "0";
+      li.insertBefore(s, li.firstChild);
+    }
+  });
+}
+function rtStripBoxes(ul){
+  ul.classList.remove("cl");
+  ul.querySelectorAll(":scope > li > .cb").forEach(s=>s.remove());
+}
+function rtCommand(cmd){
+  const ed = document.querySelector("[data-rt-editor]"); if(!ed) return;
+  ed.focus();
+  const ul = rtCurrentList(ed), isCheck = ul && ul.classList.contains("cl");
+
+  if(cmd === "checklist"){
+    if(isCheck)   rtStripBoxes(ul);                       // checklist -> plain bullets
+    else if(ul){  ul.classList.add("cl"); rtBoxes(ed); }  // bullets   -> checklist
+    else {                                                // nothing   -> checklist
+      document.execCommand("insertUnorderedList");
+      const made = rtCurrentList(ed);
+      if(made){ made.classList.add("cl"); rtBoxes(ed); }
+    }
+  } else if(isCheck && cmd === "insertUnorderedList"){
+    rtStripBoxes(ul);                                     // checklist -> plain bullets
+  } else {
+    if(isCheck) rtStripBoxes(ul);                         // drop boxes before any other change
+    document.execCommand(cmd);
+  }
+  saveNotes(ed);
+}
+
+/* Keep the caret in the editor when a toolbar button is pressed. */
+document.addEventListener("mousedown", e=>{
+  if(e.target.closest("[data-rt]")) e.preventDefault();
+});
+document.addEventListener("click", e=>{
+  const btn = e.target.closest("[data-rt]");
+  if(btn) return rtCommand(btn.dataset.rt);
+  const box = e.target.closest(".cb");
+  if(box && rtEditor(box)){
+    box.dataset.cb = box.dataset.cb === "1" ? "0" : "1";
+    saveNotes(rtEditor(box), true);
+  }
+});
+document.addEventListener("input", e=>{
+  const ed = rtEditor(e.target); if(!ed) return;
+  rtBoxes(ed); saveNotes(ed);
+});
+document.addEventListener("focusout", e=>{
+  const ed = rtEditor(e.target); if(ed) saveNotes(ed, true);
+}, true);
+/* Paste arrives sanitised, so a copied web page can't bring markup with it. */
+document.addEventListener("paste", e=>{
+  const ed = rtEditor(e.target); if(!ed) return;
+  e.preventDefault();
+  const html = e.clipboardData.getData("text/html");
+  const text = e.clipboardData.getData("text/plain");
+  document.execCommand("insertHTML", false,
+    html ? cleanHtml(html) : esc(text).replace(/\n/g,"<br>"));
+  rtBoxes(ed); saveNotes(ed);
 });
 
 /* Photos & attachments */
