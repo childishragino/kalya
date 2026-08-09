@@ -532,17 +532,22 @@ td.right{text-align:right; font-variant-numeric:tabular-nums}
 .rt p{margin:0 0 7px}
 .rt ul,.rt ol{margin:6px 0; padding-left:22px}
 .rt li{margin:2px 0}
-.rt ul.cl{list-style:none; padding-left:1px}
-.rt ul.cl li{display:flex; align-items:flex-start; gap:8px}
-.cb{
-  width:17px; height:17px; flex:none; margin-top:2px; border-radius:5px;
-  border:1.5px solid var(--line-2); background:var(--surface); cursor:pointer;
-  display:inline-grid; place-items:center; user-select:none;
+/* The tick box is drawn by CSS, not inserted into the text. Nothing lives
+   inside the <li> except the words, so Enter behaves like any normal list. */
+.rt ul.cl{list-style:none; padding-left:2px}
+.rt ul.cl > li{position:relative; padding-left:26px; margin:3px 0}
+.rt ul.cl > li::before{
+  content:""; position:absolute; left:0; top:.2em; width:17px; height:17px;
+  border:1.5px solid var(--line-2); border-radius:5px; background:var(--surface);
+  cursor:pointer;
 }
-.cb:hover{border-color:var(--accent)}
-.cb[data-cb="1"]{background:var(--ok); border-color:var(--ok)}
-.cb[data-cb="1"]::after{content:"✓"; color:#fff; font-size:11px; font-weight:700; line-height:1}
-.rt ul.cl li:has(.cb[data-cb="1"]){color:var(--faint); text-decoration:line-through}
+.rt ul.cl > li:hover::before{border-color:var(--accent)}
+.rt ul.cl > li[data-done="1"]::before{background:var(--ok); border-color:var(--ok)}
+.rt ul.cl > li[data-done="1"]::after{
+  content:"✓"; position:absolute; left:3.5px; top:.12em;
+  color:#fff; font-size:11px; font-weight:700; pointer-events:none;
+}
+.rt ul.cl > li[data-done="1"]{color:var(--faint); text-decoration:line-through}
 
 .filelist{display:flex; flex-direction:column; gap:6px}
 .filerow{
@@ -841,6 +846,13 @@ const RT_DROP = {SCRIPT:1,STYLE:1,IFRAME:1,OBJECT:1,EMBED:1,LINK:1,META:1,FORM:1
 function cleanHtml(html){
   const root = new DOMParser()
     .parseFromString("<div>"+(html||"")+"</div>", "text/html").body.firstElementChild;
+  // Notes saved by the earlier build kept the tick box as a <span> inside the
+  // list item. Move that state onto the <li> and drop the span for good.
+  root.querySelectorAll("span.cb").forEach(s=>{
+    const li = s.parentElement;
+    if(li && li.nodeName === "LI" && s.getAttribute("data-cb") === "1") li.setAttribute("data-done","1");
+    s.remove();
+  });
   (function walk(node){
     [...node.childNodes].forEach(c=>{
       if(c.nodeType === 3) return;                       // text is always fine
@@ -850,20 +862,23 @@ function cleanHtml(html){
       [...c.attributes].forEach(a=>{
         const n = a.name.toLowerCase(), v = a.value;
         const keep =
-          (c.nodeName==="SPAN" && ((n==="class" && v==="cb") || n==="data-cb" || n==="contenteditable")) ||
-          (c.nodeName==="UL"   &&   n==="class" && v==="cl") ||
-          (c.nodeName==="A"    &&   n==="href"  && /^(https?:|mailto:)/i.test(v));
+          (c.nodeName==="LI" && n==="data-done" && (v==="0" || v==="1")) ||
+          (c.nodeName==="UL" && n==="class"     && v==="cl") ||
+          (c.nodeName==="A"  && n==="href"      && /^(https?:|mailto:)/i.test(v));
         if(!keep) c.removeAttribute(a.name);
       });
       walk(c);
     });
   })(root);
-  return root.innerHTML.trim();
+  // Repair notes damaged by an earlier double-escaping bug, where a real
+  // &nbsp; was re-encoded and started showing up as literal text.
+  return root.innerHTML.trim().replace(/&amp;nbsp;/gi, " ");
 }
-/* Notes written before rich text existed are plain text with newlines. */
+/* Notes written before rich text existed are plain text with newlines. Anything
+   holding a tag OR an entity is already rich text and must not be re-escaped. */
 function detailHtml(d){
   if(!d) return "";
-  return /<(b|i|u|s|p|div|ul|ol|li|br|span|strong|em|strike)\b[^>]*>/i.test(d)
+  return /<[a-z][^>]*>|&(nbsp|amp|lt|gt|quot|#\d+);/i.test(d)
     ? cleanHtml(d) : esc(d).replace(/\n/g, "<br>");
 }
 const plain = h => String(h||"").replace(/<[^>]+>/g," ").replace(/&nbsp;/g," ").replace(/\s+/g," ").trim();
@@ -1014,7 +1029,11 @@ const SupaStore = {
   },
   refetch(){
     clearTimeout(this._t);
-    this._t = setTimeout(async()=>{ try{ await this.fetchAll(); render(); }catch(e){ console.error(e); } }, 160);
+    // Realtime echoes our own writes back. Mark these renders as remote so an
+    // open panel isn't rebuilt underneath someone who is mid-sentence.
+    this._t = setTimeout(async()=>{
+      try{ await this.fetchAll(); render({remote:true}); }catch(e){ console.error(e); }
+    }, 160);
   },
   table(t){ return {events:"wp_events", sections:"wp_sections", items:"wp_items", files:"wp_files"}[t]; },
   async getFileData(id){
@@ -1942,8 +1961,15 @@ function renderOverlay(){
 /* ===========================================================================
    15. Render
    =========================================================================== */
+/* True while the cursor is inside the drawer or a dialog — i.e. someone is
+   actively editing and must not have the markup pulled out from under them. */
+function editingInOverlay(){
+  const ae = document.activeElement, o = $("#overlay");
+  return !!(ae && o && o.contains(ae));
+}
+
 let lastRouteKey = "";
-function render(){
+function render(opts){
   if(!UI.ready) return;
 
   /* Rebuilding the markup resets every scroll position. Remember them, so that
@@ -1964,7 +1990,8 @@ function render(){
     const sec = S.sections.find(x=>x.id===UI.route.id);
     if(sec) renderSection(sec); else { UI.route={type:"dashboard"}; renderDashboard(); }
   } else renderDashboard();
-  renderOverlay();
+  // A remote change never rebuilds a panel that's being typed into.
+  if(!(opts && opts.remote && editingInOverlay())) renderOverlay();
 
   if(sbY && $("#sidebar")) $("#sidebar").scrollTop = sbY;   // sidebar persists across routes
   if(same){                                                 // same page: keep the reader in place
@@ -2238,7 +2265,10 @@ function saveNotes(ed, immediate){
   clearTimeout(rtTimer);
   const write = () => {
     const it = S.items.find(x=>x.id === ed.dataset.id); if(!it) return;
-    const html = cleanHtml(ed.innerHTML);
+    let html = cleanHtml(ed.innerHTML);
+    // Guarantee at least one tag, so this is never mistaken for legacy plain
+    // text and escaped on the way back in.
+    if(html && !/</.test(html)) html = "<div>" + html + "</div>";
     const val  = (plain(html) || /<(ul|ol|li)\b/i.test(html)) ? html : null;
     if(it.detail === val) return;
     it.detail = val;
@@ -2253,19 +2283,21 @@ function rtCurrentList(ed){
   while(n && n !== ed){ if(n.nodeName === "UL") return n; n = n.parentNode; }
   return null;
 }
-/* Pressing Enter in a checklist makes a bare <li>; give every one its box. */
+/* Housekeeping after any edit: drop legacy box nodes, and make sure a freshly
+   created line starts unticked even if the browser copied the attribute. */
 function rtBoxes(ed){
+  ed.querySelectorAll("span.cb").forEach(s=>{
+    const li = s.parentElement;
+    if(li && li.nodeName === "LI" && s.getAttribute("data-cb") === "1") li.setAttribute("data-done","1");
+    s.remove();
+  });
   ed.querySelectorAll("ul.cl > li").forEach(li=>{
-    if(!li.firstElementChild || !li.firstElementChild.classList.contains("cb")){
-      const s = document.createElement("span");
-      s.className = "cb"; s.setAttribute("contenteditable","false"); s.dataset.cb = "0";
-      li.insertBefore(s, li.firstChild);
-    }
+    if(!li.textContent.trim()) li.removeAttribute("data-done");
   });
 }
 function rtStripBoxes(ul){
   ul.classList.remove("cl");
-  ul.querySelectorAll(":scope > li > .cb").forEach(s=>s.remove());
+  ul.querySelectorAll(":scope > li").forEach(li=>li.removeAttribute("data-done"));
 }
 function rtCommand(cmd){
   const ed = document.querySelector("[data-rt-editor]"); if(!ed) return;
@@ -2296,11 +2328,14 @@ document.addEventListener("mousedown", e=>{
 document.addEventListener("click", e=>{
   const btn = e.target.closest("[data-rt]");
   if(btn) return rtCommand(btn.dataset.rt);
-  const box = e.target.closest(".cb");
-  if(box && rtEditor(box)){
-    box.dataset.cb = box.dataset.cb === "1" ? "0" : "1";
-    saveNotes(rtEditor(box), true);
-  }
+  // The box is a ::before in the item's left gutter, so a click counts as
+  // ticking it only when it lands there rather than on the words.
+  const ed = rtEditor(e.target); if(!ed) return;
+  const li = e.target.closest("li");
+  if(!li || !li.parentElement || !li.parentElement.classList.contains("cl")) return;
+  if(e.clientX - li.getBoundingClientRect().left > 24) return;
+  li.setAttribute("data-done", li.getAttribute("data-done") === "1" ? "0" : "1");
+  saveNotes(ed, true);
 });
 document.addEventListener("input", e=>{
   const ed = rtEditor(e.target); if(!ed) return;
